@@ -25,6 +25,11 @@ export function ShopperSection() {
     e.preventDefault();
     setStatus('loading');
     setError('');
+    if (!supabase) {
+      setStatus('error');
+      setError('Shopper applications are temporarily unavailable. Please contact us on WhatsApp.');
+      return;
+    }
     const { error: err } = await supabase.from('shopper_applications').insert(form);
     if (err) {
       setStatus('error');

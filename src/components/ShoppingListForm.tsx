@@ -33,7 +33,7 @@ function buildWhatsAppMessage(form: ShoppingRequest): string {
     `*Location:* Asaba + Environs`,
     `*Delivery Time:* ${timeLabel(form.delivery_time)}`,
   ];
-  if (form.budget.trim()) {
+  if (form.budget?.trim()) {
     lines.push(`*Budget:* ${form.budget}`);
   }
   lines.push('');
@@ -94,7 +94,7 @@ export function ShoppingListForm() {
           'Delivery Address': form.delivery_address,
           Location: 'Asaba + Environs',
           'Delivery Time': timeLabel(form.delivery_time),
-          Budget: form.budget.trim() || 'Not specified',
+          Budget: form.budget?.trim() || 'Not specified',
           'Errand / Shopping List': form.shopping_list,
           'Service Charge': SERVICE_CHARGE_DISPLAY,
           'Delivery Fee': DELIVERY_FEE_DISPLAY,
@@ -103,7 +103,9 @@ export function ShoppingListForm() {
       },
     ).then((res) => res.json());
 
-    const dbPromise = supabase.from('shopping_requests').insert(form);
+    const dbPromise = supabase
+      ? supabase.from('shopping_requests').insert(form)
+      : Promise.resolve();
 
     try {
       await Promise.all([emailPromise, dbPromise]);
