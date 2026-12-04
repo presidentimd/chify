@@ -28,8 +28,11 @@ export function Navbar() {
       }`}
     >
       <nav className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
-        <a href="#top" className="shrink-0">
-          <Logo />
+        <a href="#top" className="flex shrink-0 flex-col leading-none">
+          <Logo className="scale-110 origin-left" />
+          <span className="mt-0.5 pl-[3.35rem] text-[10px] font-semibold tracking-tight text-primary-700 sm:text-[11px]">
+            Welcome Home! Relax, ChiFy Has Got You.
+          </span>
         </a>
 
         <div className="hidden items-center gap-8 lg:flex">

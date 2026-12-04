@@ -1,5 +1,6 @@
 import { Navbar } from '@/components/Navbar';
 import { Hero } from '@/components/Hero';
+import { HomeFeed } from '@/components/HomeFeed';
 import { HowItWorks } from '@/components/HowItWorks';
 import { ShoppingListForm } from '@/components/ShoppingListForm';
 import { ShopperSection } from '@/components/ShopperSection';
@@ -11,6 +12,7 @@ import { FAQ } from '@/components/FAQ';
 import { Contact } from '@/components/Contact';
 import { Footer } from '@/components/Footer';
 import { WhatsAppButton } from '@/components/WhatsAppButton';
+import { TrafficBanner } from '@/components/TrafficBanner';
 
 export default function App() {
   return (
@@ -18,6 +20,7 @@ export default function App() {
       <Navbar />
       <main>
         <Hero />
+        <HomeFeed />
         <HowItWorks />
         <Services />
         <ShoppingListForm />
@@ -28,6 +31,7 @@ export default function App() {
         <FAQ />
         <Contact />
       </main>
+      <TrafficBanner />
       <Footer />
       <WhatsAppButton />
     </div>

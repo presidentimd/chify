@@ -32,7 +32,15 @@ export function WhyChiFy() {
   return (
     <section id="why" className="bg-neutral-50 py-20 sm:py-28">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-2xl text-center">
+        <div className="mx-auto max-w-5xl overflow-hidden rounded-[2rem] border border-neutral-200 bg-[#0e071c] shadow-xl shadow-primary-900/10">
+          <img
+            src="/4aad633b-7463-4feb-829d-9c2e933a3ca4.jpeg"
+            alt="ChiFy brings joy in abundance"
+            loading="lazy"
+            className="block h-auto w-full object-contain"
+          />
+        </div>
+        <div className="mx-auto mt-14 max-w-2xl text-center">
           <span className="text-sm font-bold uppercase tracking-wider text-primary-600">
             Why ChiFy
           </span>

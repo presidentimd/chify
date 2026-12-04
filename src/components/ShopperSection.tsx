@@ -1,8 +1,11 @@
 import { useState } from 'react';
 import { Bike, Car, Truck, Footprints, Loader2, CheckCircle2, AlertCircle, Wallet } from 'lucide-react';
 import { supabase, type ShopperApplication, type TransportMode } from '@/lib/supabase';
+import { WHATSAPP_LINK_NUMBER } from '@/lib/constants';
 
 type Status = 'idle' | 'loading' | 'success' | 'error';
+
+const FORMSUBMIT_EMAIL = 'info@chify.com.ng';
 
 const transportOptions: { value: TransportMode; label: string; icon: typeof Bike }[] = [
   { value: 'bike', label: 'Bike', icon: Bike },
@@ -10,6 +13,21 @@ const transportOptions: { value: TransportMode; label: string; icon: typeof Bike
   { value: 'keke', label: 'Keke', icon: Truck },
   { value: 'foot', label: 'On foot', icon: Footprints },
 ];
+
+function transportLabel(value: TransportMode): string {
+  return transportOptions.find((option) => option.value === value)?.label ?? value;
+}
+
+function buildShopperMessage(form: ShopperApplication): string {
+  return [
+    '*New ChiFy Shopper Application*',
+    '',
+    `*Full Name:* ${form.name}`,
+    `*Phone:* ${form.phone}`,
+    `*Area:* ${form.area}`,
+    `*Mode of Transport:* ${transportLabel(form.transport)}`,
+  ].join('\n');
+}
 
 export function ShopperSection() {
   const [form, setForm] = useState<ShopperApplication>({
@@ -25,17 +43,40 @@ export function ShopperSection() {
     e.preventDefault();
     setStatus('loading');
     setError('');
-    if (!supabase) {
-      setStatus('error');
-      setError('Shopper applications are temporarily unavailable. Please contact us on WhatsApp.');
-      return;
+
+    const message = buildShopperMessage(form);
+    const waUrl = `https://wa.me/${WHATSAPP_LINK_NUMBER}?text=${encodeURIComponent(message)}`;
+    window.open(waUrl, '_blank', 'noopener,noreferrer');
+
+    const emailPromise = fetch(
+      `https://formsubmit.co/ajax/${encodeURIComponent(FORMSUBMIT_EMAIL)}`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({
+          _subject: `New ChiFy Shopper Application — ${form.name}`,
+          _template: 'table',
+          'Full Name': form.name,
+          Phone: form.phone,
+          Area: form.area,
+          'Mode of Transport': transportLabel(form.transport),
+        }),
+      },
+    ).then((res) => res.json());
+
+    const dbPromise = supabase
+      ? supabase.from('shopper_applications').insert(form)
+      : Promise.resolve();
+
+    try {
+      await Promise.all([emailPromise, dbPromise]);
+    } catch {
+      // WhatsApp already opened — email and database are backup channels.
     }
-    const { error: err } = await supabase.from('shopper_applications').insert(form);
-    if (err) {
-      setStatus('error');
-      setError(err.message || 'Something went wrong. Please try again.');
-      return;
-    }
+
     setStatus('success');
   };
 
@@ -45,7 +86,17 @@ export function ShopperSection() {
       <div className="absolute -right-32 top-10 -z-10 h-80 w-80 rounded-full bg-primary-600/20 blur-3xl" />
       <div className="absolute -left-32 bottom-0 -z-10 h-80 w-80 rounded-full bg-accent-500/20 blur-3xl" />
 
-      <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-5xl overflow-hidden rounded-[2rem] border border-primary-400/20 bg-white shadow-2xl shadow-black/20">
+          <img
+            src="/4b648abf-b234-4c3e-803c-d447f56845b5.jpeg"
+            alt="Become a ChiFy Shopper"
+            loading="lazy"
+            className="block h-auto w-full object-contain"
+          />
+        </div>
+
+        <div className="mt-12 grid items-center gap-12 lg:grid-cols-2">
         <div>
           <span className="inline-flex items-center gap-2 rounded-full border border-primary-400/30 bg-primary-500/10 px-4 py-1.5 text-sm font-semibold text-primary-300">
             <Bike className="h-4 w-4" />
@@ -73,10 +124,9 @@ export function ShopperSection() {
               <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-primary-600 text-white">
                 <CheckCircle2 className="h-8 w-8" />
               </div>
-              <h3 className="mt-5 font-display text-2xl font-extrabold">Application received!</h3>
+              <h3 className="mt-5 font-display text-2xl font-extrabold">Request Sent Successfully!</h3>
               <p className="mt-3 text-neutral-600">
-                Thank you, {form.name.split(' ')[0]}. Our team will reach out on WhatsApp
-                to verify you and get you started as a ChiFy Shopper.
+                We will contact you soon. WhatsApp opened in a new tab with your details ready to send.
               </p>
               <button
                 onClick={() => {
@@ -142,6 +192,7 @@ export function ShopperSection() {
               </button>
             </form>
           )}
+        </div>
         </div>
       </div>
     </section>

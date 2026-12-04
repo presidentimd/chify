@@ -28,7 +28,15 @@ export function HowItWorks() {
   return (
     <section id="how" className="bg-white py-20 sm:py-28">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-2xl text-center">
+        <div className="mx-auto max-w-5xl overflow-hidden rounded-[2rem] border border-neutral-200 bg-white shadow-xl shadow-primary-900/10">
+          <img
+            src="/db3eb536-ea4d-42c1-bcc9-47162798f9a2.jpeg"
+            alt="ChiFy your personal shopper in Asaba"
+            loading="lazy"
+            className="block h-auto w-full object-contain"
+          />
+        </div>
+        <div className="mx-auto mt-14 max-w-2xl text-center">
           <span className="text-sm font-bold uppercase tracking-wider text-primary-600">
             How ChiFy Works
           </span>
