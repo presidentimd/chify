@@ -1,26 +1,23 @@
 const logoSource = '/73b46e97-e373-6fd5-16cb-d040ec19b5ed.jpeg';
 
 export function Logo({ className = '', light = false }: { className?: string; light?: boolean }) {
-  return (
-    <div className={`flex items-center gap-2.5 ${className}`}>
-      {light ? <LightLogoMark /> : <LogoMark />}
-      <span className={`font-sans text-xl font-extrabold tracking-tight ${light ? 'text-white' : 'text-neutral-900'}`}>
-        Chi<span className={light ? 'text-primary-300' : 'text-primary-600'}>Fy</span>
-      </span>
-    </div>
-  );
-}
-
-function LogoMark() {
-  return (
-    <span className="flex shrink-0 items-center p-1">
+  if (!light) {
+    return (
       <img
         src={logoSource}
-        alt=""
-        aria-hidden="true"
-        className="h-10 w-auto object-contain"
+        alt="ChiFy"
+        className={`h-16 w-64 object-cover object-center mix-blend-multiply ${className}`}
       />
-    </span>
+    );
+  }
+
+  return (
+    <div className={`flex items-center gap-2.5 ${className}`}>
+      <LightLogoMark />
+      <span className="font-sans text-xl font-extrabold tracking-tight text-white">
+        Chi<span className="text-primary-300">Fy</span>
+      </span>
+    </div>
   );
 }
 

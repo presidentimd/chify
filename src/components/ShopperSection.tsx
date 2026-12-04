@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Bike, Car, Truck, Footprints, Loader2, CheckCircle2, AlertCircle, Wallet } from 'lucide-react';
 import { supabase, type ShopperApplication, type TransportMode } from '@/lib/supabase';
-import { WHATSAPP_LINK_NUMBER } from '@/lib/constants';
 
 type Status = 'idle' | 'loading' | 'success' | 'error';
 
@@ -18,17 +17,6 @@ function transportLabel(value: TransportMode): string {
   return transportOptions.find((option) => option.value === value)?.label ?? value;
 }
 
-function buildShopperMessage(form: ShopperApplication): string {
-  return [
-    '*New ChiFy Shopper Application*',
-    '',
-    `*Full Name:* ${form.name}`,
-    `*Phone:* ${form.phone}`,
-    `*Area:* ${form.area}`,
-    `*Mode of Transport:* ${transportLabel(form.transport)}`,
-  ].join('\n');
-}
-
 export function ShopperSection() {
   const [form, setForm] = useState<ShopperApplication>({
     name: '', phone: '', area: '', transport: 'bike',
@@ -43,10 +31,6 @@ export function ShopperSection() {
     e.preventDefault();
     setStatus('loading');
     setError('');
-
-    const message = buildShopperMessage(form);
-    const waUrl = `https://wa.me/${WHATSAPP_LINK_NUMBER}?text=${encodeURIComponent(message)}`;
-    window.open(waUrl, '_blank', 'noopener,noreferrer');
 
     const emailPromise = fetch(
       `https://formsubmit.co/ajax/${encodeURIComponent(FORMSUBMIT_EMAIL)}`,
@@ -65,7 +49,12 @@ export function ShopperSection() {
           'Mode of Transport': transportLabel(form.transport),
         }),
       },
-    ).then((res) => res.json());
+    ).then(async (res) => {
+      if (!res.ok) {
+        throw new Error('Unable to send the shopper request.');
+      }
+      return res.json();
+    });
 
     const dbPromise = supabase
       ? supabase.from('shopper_applications').insert(form)
@@ -73,11 +62,11 @@ export function ShopperSection() {
 
     try {
       await Promise.all([emailPromise, dbPromise]);
+      setStatus('success');
     } catch {
-      // WhatsApp already opened — email and database are backup channels.
+      setStatus('error');
+      setError('We could not send your request right now. Please try again.');
     }
-
-    setStatus('success');
   };
 
   return (
@@ -124,9 +113,9 @@ export function ShopperSection() {
               <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-primary-600 text-white">
                 <CheckCircle2 className="h-8 w-8" />
               </div>
-              <h3 className="mt-5 font-display text-2xl font-extrabold">Request Sent Successfully!</h3>
+              <h3 className="mt-5 font-display text-2xl font-extrabold">Request Sent Successfully! We will contact you soon.</h3>
               <p className="mt-3 text-neutral-600">
-                We will contact you soon. WhatsApp opened in a new tab with your details ready to send.
+                Thank you for applying to become a ChiFy Shopper.
               </p>
               <button
                 onClick={() => {

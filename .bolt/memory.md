@@ -19,32 +19,30 @@
 
 - Brand color: ChiFy Purple #6C2BD9 for all buttons, prices, icons, links, highlights
 - Hero background: light purple #F4EFFF; body text #1A1A1A
-- Typography: Poppins everywhere (replaced Plus Jakarta Sans + Sora)
-- Header: white background; uploaded ChiFy logo at top-left next to ChiFy name; logo is circular, clean, clear on mobile and desktop
-- Footer: dark background; same ChiFy logo in white variant
+- Typography: Poppins everywhere
+- Header: light purple background; one single large ChiFy logo lockup left (logo + name at 2x previous size, bold); bold caption "Welcome Home! Relax, ChiFy Has Got You." under the name; taller padding; larger bolder menu icon right; no duplicate small logo; must be full/premium on mobile without overflow
+- Footer: dark background; ChiFy logo in white variant
 - Product cards: white, rounded; price in #6C2BD9; Add to Cart button #6C2BD9 with white text
-- Removed all old blue/green/black/orange button colors from branding
 - Mobile-first, single-page section-based layout
 - No stock photos; uses gradients, patterns, Lucide icons, illustrated cards
-- Floating WhatsApp button on all screens
-- Smooth animations and hover micro-interactions
+- Floating WhatsApp button on all screens; smooth animations and hover micro-interactions
 - Animated order-status card in hero as visual centerpiece
 
 ## Decisions, constraints & rationale
 
 - Stack: Vite + React, Tailwind CSS, Lucide React icons, `@/` path alias to `src/`
 - `.bolt/prompt` is authoritative for global instructions; not restated here
-- Branding rebrand applied without rebuilding pages, products, or features — only shared theme, header, and footer updated
-- Uploaded logo asset wired into header (color) and footer (white variant)
 - Supabase integrated for form persistence: shopping-list orders and shopper applications both save to database
 - Two interactive forms: customer order form and shopper join form (transport: Bike/Car/Keke/On foot)
+- Join-as-Shopper form: no redirects to api.whatsapp.com or Gmail (api.whatsapp.com broke on iPhone Safari with ERR_FAILED). Send action stays in-page: sends details to info@chify.com.ng and shows "Request Sent Successfully! We will contact you soon." wa.me links allowed only as a secondary button, never the main send action. Must work on iPhone Safari, Bolt preview, and published site
+- Branding rebrand applied without rebuilding pages, products, or features — only shared theme, header, and footer updated
 - Build and typecheck pass clean
 - Stock photos omitted due to image-service outage; design intentionally works without photos
 
 ## Open questions & assumptions
 
+- Email delivery to info@chify.com.ng depends on a configured email backend (e.g., Supabase edge function / SMTP) — verify it actually sends from the published site
 - WhatsApp number in code is a placeholder — needs real ChiFy number
-- Real market/delivery photos can be swapped in later if desired
 - Location inconsistency: forms reference Asaba while contact says Lagos — clarify which city/areas are actually served
 - Supabase schema/env config assumed configured; verify table names match form submissions
-- Domain chify.com.ng referenced but not deployed/configured in this build
+- Domain chify.com.ng referenced but not deployed/configured in this build; user must republish to apply header/form fixes live

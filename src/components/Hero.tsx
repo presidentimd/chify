@@ -2,7 +2,7 @@ import { Bike, Clock, MapPin, ShieldCheck, ShoppingBag, Star } from 'lucide-reac
 
 export function Hero() {
   return (
-    <section id="top" className="relative overflow-hidden bg-[#f4e6ff] pb-12 pt-36 sm:pb-20 sm:pt-44">
+    <section id="top" className="relative overflow-hidden bg-[#f4e6ff] pb-12 pt-44 sm:pb-20 sm:pt-52">
       <div className="absolute inset-0 -z-10 bg-gradient-to-b from-[#f4e6ff] via-[#f7edff] to-white" />
       <div className="absolute -right-24 top-24 -z-10 h-72 w-72 rounded-full bg-accent-200/35 blur-3xl" />
       <div className="absolute -left-24 top-52 -z-10 h-72 w-72 rounded-full bg-primary-200/45 blur-3xl" />

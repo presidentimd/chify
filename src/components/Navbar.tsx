@@ -23,14 +23,14 @@ export function Navbar() {
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
-        scrolled ? 'bg-white shadow-sm' : 'bg-white'
+      className={`fixed inset-x-0 top-0 z-50 bg-[#f4eaff] transition-all duration-300 ${
+        scrolled ? 'shadow-lg shadow-primary-900/10' : 'shadow-sm'
       }`}
     >
-      <nav className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
-        <a href="#top" className="flex shrink-0 flex-col leading-none">
-          <Logo className="scale-110 origin-left" />
-          <span className="mt-0.5 pl-[3.35rem] text-[10px] font-semibold tracking-tight text-primary-700 sm:text-[11px]">
+      <nav className="mx-auto flex max-w-7xl items-center justify-between px-4 py-5 sm:px-6 sm:py-6 lg:px-8">
+        <a href="#top" className="flex shrink-0 flex-col items-start leading-none">
+          <Logo className="h-20 w-64 scale-110 origin-left sm:h-24 sm:w-80" />
+          <span className="mt-2 text-[11px] font-extrabold tracking-tight text-primary-800 sm:text-sm">
             Welcome Home! Relax, ChiFy Has Got You.
           </span>
         </a>
@@ -64,10 +64,10 @@ export function Navbar() {
 
         <button
           onClick={() => setOpen((v) => !v)}
-          className="flex h-10 w-10 items-center justify-center rounded-lg text-neutral-800 lg:hidden"
+          className="flex h-14 w-14 items-center justify-center rounded-2xl text-primary-900 transition-colors hover:bg-white/60 lg:hidden"
           aria-label="Toggle menu"
         >
-          {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+          {open ? <X className="h-8 w-8 stroke-[3]" /> : <Menu className="h-8 w-8 stroke-[3]" />}
         </button>
       </nav>
 
