@@ -1,4 +1,4 @@
-const logoSource = '/73b46e97-e373-6fd5-16cb-d040ec19b5ed.jpeg';
+const logoSource = '/chify-logo-transparent.png';
 
 export function Logo({ className = '', light = false }: { className?: string; light?: boolean }) {
   if (!light) {
@@ -6,7 +6,7 @@ export function Logo({ className = '', light = false }: { className?: string; li
       <img
         src={logoSource}
         alt="ChiFy"
-        className={`h-16 w-64 object-cover object-center mix-blend-multiply ${className}`}
+        className={`h-16 w-64 object-cover object-center ${className}`}
       />
     );
   }
