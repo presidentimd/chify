@@ -17,32 +17,31 @@
 
 ## Visual design & UX direction
 
-- Brand color: ChiFy Purple #6C2BD9 for all buttons, prices, icons, links, highlights
+- Brand color: ChiFy Purple #6C2BD9 for buttons, prices, icons, links, highlights
 - Hero background: light purple #F4EFFF; body text #1A1A1A
 - Typography: Poppins everywhere
-- Header: light purple background; one single large ChiFy logo lockup left (logo + name at 2x previous size, bold); bold caption "Welcome Home! Relax, ChiFy Has Got You." under the name; taller padding; larger bolder menu icon right; no duplicate small logo; must be full/premium on mobile without overflow
-- Footer: dark background; ChiFy logo in white variant
+- Header: light purple background; single ChiFy logo lockup (logo + name + bold caption "Welcome Home! Relax, ChiFy Has Got You.") **centered** in header, sized ~15% smaller than original oversized version — still big and bold; menu icon stays on the right; balanced on mobile and desktop, no overflow
+- Footer: dark background; white ChiFy logo variant
 - Product cards: white, rounded; price in #6C2BD9; Add to Cart button #6C2BD9 with white text
 - Mobile-first, single-page section-based layout
-- No stock photos; uses gradients, patterns, Lucide icons, illustrated cards
+- No stock photos; gradients, patterns, Lucide icons, illustrated cards
 - Floating WhatsApp button on all screens; smooth animations and hover micro-interactions
 - Animated order-status card in hero as visual centerpiece
 
 ## Decisions, constraints & rationale
 
-- Stack: Vite + React, Tailwind CSS, Lucide React icons, `@/` path alias to `src/`
-- `.bolt/prompt` is authoritative for global instructions; not restated here
-- Supabase integrated for form persistence: shopping-list orders and shopper applications both save to database
-- Two interactive forms: customer order form and shopper join form (transport: Bike/Car/Keke/On foot)
-- Join-as-Shopper form: no redirects to api.whatsapp.com or Gmail (api.whatsapp.com broke on iPhone Safari with ERR_FAILED). Send action stays in-page: sends details to info@chify.com.ng and shows "Request Sent Successfully! We will contact you soon." wa.me links allowed only as a secondary button, never the main send action. Must work on iPhone Safari, Bolt preview, and published site
-- Branding rebrand applied without rebuilding pages, products, or features — only shared theme, header, and footer updated
-- Build and typecheck pass clean
-- Stock photos omitted due to image-service outage; design intentionally works without photos
+- Stack: Vite + React, Tailwind CSS, Lucide React icons, `@/` path alias to `src/`; `.bolt/prompt` authoritative for global instructions
+- Supabase integrated for form persistence (orders + shopper applications)
+- Shopper form send behavior (final): on Send Request → (1) silently attempt email (Formspree/EmailJS to info@chify.com.ng; failures never shown), (2) ALWAYS open `wa.me` with prefilled message: Full Name, Phone Number, Area in Asaba, Means of Transport — synchronous fallback, works on iPhone Safari, (3) ALWAYS show "Request Sent Successfully! We will contact you soon." — never show "We could not send your request" or any error. `wa.me` allowed as fallback here per explicit user request (supersedes earlier in-page-only rule, but direct api.whatsapp.com redirects still avoided)
+- Every shopper request also saved to localStorage and Supabase so admin can review submissions
+- Test case for shopper form: John / 07031009172 / Asaba / Car
+- Branding rebrand applied without rebuilding pages — shared theme, header, footer only
+- Build, typecheck, lint pass clean; stock photos omitted due to image-service outage — design works without photos
 
 ## Open questions & assumptions
 
-- Email delivery to info@chify.com.ng depends on a configured email backend (e.g., Supabase edge function / SMTP) — verify it actually sends from the published site
-- WhatsApp number in code is a placeholder — needs real ChiFy number
-- Location inconsistency: forms reference Asaba while contact says Lagos — clarify which city/areas are actually served
-- Supabase schema/env config assumed configured; verify table names match form submissions
-- Domain chify.com.ng referenced but not deployed/configured in this build; user must republish to apply header/form fixes live
+- Verify Formspree/EmailJS key/endpoint is configured with the user's account; silent failure means delivery isn't confirmable from the client
+- WhatsApp number in code may still be a placeholder — confirm real ChiFy number
+- Location inconsistency: forms reference Asaba while contact says Lagos — clarify served city/areas
+- Supabase schema/env assumed configured; verify table names match submissions
+- Live-domain behavior on iPhone Safari needs testing after republishing chify.com.ng

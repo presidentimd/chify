@@ -1,10 +1,12 @@
 import { useState } from 'react';
-import { Bike, Car, Truck, Footprints, Loader2, CheckCircle2, AlertCircle, Wallet } from 'lucide-react';
+import { Bike, Car, Truck, Footprints, Loader2, CheckCircle2, Wallet } from 'lucide-react';
 import { supabase, type ShopperApplication, type TransportMode } from '@/lib/supabase';
 
-type Status = 'idle' | 'loading' | 'success' | 'error';
+type Status = 'idle' | 'loading' | 'success';
 
 const FORMSUBMIT_EMAIL = 'info@chify.com.ng';
+const FORMSPREE_ENDPOINT = import.meta.env.VITE_FORMSPREE_ENDPOINT as string | undefined;
+const SHOPPER_REQUESTS_KEY = 'chify-shopper-requests';
 
 const transportOptions: { value: TransportMode; label: string; icon: typeof Bike }[] = [
   { value: 'bike', label: 'Bike', icon: Bike },
@@ -17,56 +19,63 @@ function transportLabel(value: TransportMode): string {
   return transportOptions.find((option) => option.value === value)?.label ?? value;
 }
 
+function saveShopperRequestLocally(form: ShopperApplication): void {
+  try {
+    const saved = localStorage.getItem(SHOPPER_REQUESTS_KEY);
+    const requests = saved ? JSON.parse(saved) as Array<ShopperApplication & { submitted_at: string }> : [];
+    requests.push({ ...form, submitted_at: new Date().toISOString() });
+    localStorage.setItem(SHOPPER_REQUESTS_KEY, JSON.stringify(requests));
+  } catch {
+    return;
+  }
+}
+
 export function ShopperSection() {
   const [form, setForm] = useState<ShopperApplication>({
     name: '', phone: '', area: '', transport: 'bike',
   });
   const [status, setStatus] = useState<Status>('idle');
-  const [error, setError] = useState('');
-
   const update = (k: keyof ShopperApplication, v: string) =>
     setForm((f) => ({ ...f, [k]: v }));
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setStatus('loading');
-    setError('');
 
-    const emailPromise = fetch(
-      `https://formsubmit.co/ajax/${encodeURIComponent(FORMSUBMIT_EMAIL)}`,
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-        },
-        body: JSON.stringify({
-          _subject: `New ChiFy Shopper Application — ${form.name}`,
-          _template: 'table',
-          'Full Name': form.name,
-          Phone: form.phone,
-          Area: form.area,
-          'Mode of Transport': transportLabel(form.transport),
-        }),
+    const message = [
+      '*New ChiFy Shopper Application*',
+      '',
+      `*Full Name:* ${form.name}`,
+      `*Phone Number:* ${form.phone}`,
+      `*Area in Asaba:* ${form.area}`,
+      `*Means of Transport:* ${transportLabel(form.transport)}`,
+    ].join('\n');
+    const waUrl = `https://wa.me/2348025029327?text=${encodeURIComponent(message)}`;
+    window.open(waUrl, '_blank', 'noopener,noreferrer');
+
+    const emailEndpoint = FORMSPREE_ENDPOINT ?? `https://formsubmit.co/ajax/${encodeURIComponent(FORMSUBMIT_EMAIL)}`;
+    const emailPromise = fetch(emailEndpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
       },
-    ).then(async (res) => {
-      if (!res.ok) {
-        throw new Error('Unable to send the shopper request.');
-      }
-      return res.json();
-    });
+      body: JSON.stringify({
+        _subject: `New ChiFy Shopper Application — ${form.name}`,
+        _template: 'table',
+        'Full Name': form.name,
+        Phone: form.phone,
+        Area: form.area,
+        'Mode of Transport': transportLabel(form.transport),
+      }),
+    }).catch(() => undefined);
 
+    saveShopperRequestLocally(form);
     const dbPromise = supabase
       ? supabase.from('shopper_applications').insert(form)
       : Promise.resolve();
-
-    try {
-      await Promise.all([emailPromise, dbPromise]);
-      setStatus('success');
-    } catch {
-      setStatus('error');
-      setError('We could not send your request right now. Please try again.');
-    }
+    void Promise.all([emailPromise, dbPromise]).catch(() => undefined);
+    setStatus('success');
   };
 
   return (
@@ -163,13 +172,6 @@ export function ShopperSection() {
                   ))}
                 </div>
               </Field>
-
-              {status === 'error' && (
-                <div className="flex items-start gap-3 rounded-xl bg-red-50 p-4 text-sm text-red-700">
-                  <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" />
-                  <span>{error}</span>
-                </div>
-              )}
 
               <button
                 type="submit"
