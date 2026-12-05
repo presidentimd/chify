@@ -22,7 +22,29 @@ function timeLabel(value: DeliveryTime): string {
   return timeOptions.find((o) => o.value === value)?.label ?? value;
 }
 
-function buildWhatsAppMessage(form: ShoppingRequest): string {
+function formatTimeValue(value: string): string {
+  const [hourValue, minuteValue] = value.split(':');
+  const hour = Number(hourValue);
+  const minute = minuteValue ?? '00';
+  const period = hour >= 12 ? 'PM' : 'AM';
+  const displayHour = hour % 12 || 12;
+  return `${displayHour}:${minute} ${period}`;
+}
+
+function formatDeliverySelection(deliveryTime: DeliveryTime, value: string): string {
+  if (!value) {
+    return timeLabel(deliveryTime);
+  }
+  if (deliveryTime === 'today') {
+    return `Today at ${formatTimeValue(value)}`;
+  }
+  return new Intl.DateTimeFormat('en-NG', {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+  }).format(new Date(value));
+}
+
+function buildWhatsAppMessage(form: ShoppingRequest, deliverySelection: string): string {
   const lines: string[] = [
     '*New ChiFy Errand Request*',
     '',
@@ -31,7 +53,7 @@ function buildWhatsAppMessage(form: ShoppingRequest): string {
     `*WhatsApp:* ${form.whatsapp}`,
     `*Delivery Address:* ${form.delivery_address}`,
     `*Location:* Asaba + Environs`,
-    `*Delivery Time:* ${timeLabel(form.delivery_time)}`,
+    `*Delivery Time:* ${deliverySelection}`,
   ];
   if (form.budget?.trim()) {
     lines.push(`*Budget:* ${form.budget}`);
@@ -59,16 +81,24 @@ export function ShoppingListForm() {
   });
   const [status, setStatus] = useState<Status>('idle');
   const [error, setError] = useState('');
+  const [deliveryDateTime, setDeliveryDateTime] = useState('');
 
   const update = (k: keyof ShoppingRequest, v: string) =>
     setForm((f) => ({ ...f, [k]: v }));
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setStatus('loading');
     setError('');
 
-    const message = buildWhatsAppMessage(form);
+    if (form.delivery_time !== 'urgent' && !deliveryDateTime) {
+      setStatus('error');
+      setError(`Please choose a ${form.delivery_time === 'today' ? 'time for later today' : 'date and time to schedule'} your request.`);
+      return;
+    }
+
+    setStatus('loading');
+    const deliverySelection = formatDeliverySelection(form.delivery_time, deliveryDateTime);
+    const message = buildWhatsAppMessage(form, deliverySelection);
 
     // Open WhatsApp immediately while still in the user-gesture context
     // so the browser doesn't block the popup.
@@ -93,7 +123,7 @@ export function ShoppingListForm() {
           WhatsApp: form.whatsapp,
           'Delivery Address': form.delivery_address,
           Location: 'Asaba + Environs',
-          'Delivery Time': timeLabel(form.delivery_time),
+          'Delivery Time': deliverySelection,
           Budget: form.budget?.trim() || 'Not specified',
           'Errand / Shopping List': form.shopping_list,
           'Service Charge': SERVICE_CHARGE_DISPLAY,
@@ -235,7 +265,7 @@ export function ShoppingListForm() {
               <input
                 value={form.budget}
                 onChange={(e) => update('budget', e.target.value)}
-                placeholder="e.g. ₦15,000"
+                placeholder="e.g. ₦150,000"
                 className={inputCls}
               />
             </Field>
@@ -245,7 +275,10 @@ export function ShoppingListForm() {
                   <button
                     type="button"
                     key={o.value}
-                    onClick={() => update('delivery_time', o.value)}
+                    onClick={() => {
+                      update('delivery_time', o.value);
+                      setDeliveryDateTime('');
+                    }}
                     className={`rounded-xl border-2 px-2 py-2.5 text-center transition-all ${
                       form.delivery_time === o.value
                         ? 'border-primary-600 bg-primary-50'
@@ -257,6 +290,21 @@ export function ShoppingListForm() {
                   </button>
                 ))}
               </div>
+              {form.delivery_time !== 'urgent' && (
+                <div className="mt-3 rounded-2xl border border-primary-200 bg-primary-50 p-4">
+                  <label className="block text-sm font-semibold text-primary-950">
+                    {form.delivery_time === 'today' ? 'Choose a time for later today' : 'Choose a date and time'}
+                    <span className="ml-1 text-accent-600">*</span>
+                    <input
+                      required
+                      type={form.delivery_time === 'today' ? 'time' : 'datetime-local'}
+                      value={deliveryDateTime}
+                      onChange={(event) => setDeliveryDateTime(event.target.value)}
+                      className={`${inputCls} mt-2 bg-white`}
+                    />
+                  </label>
+                </div>
+              )}
             </Field>
           </div>
 
@@ -268,7 +316,7 @@ export function ShoppingListForm() {
           )}
 
           <div className="rounded-2xl border border-neutral-200 bg-neutral-50 p-5">
-            <h4 className="text-sm font-bold text-neutral-900">Fees breakdown</h4>
+            <h4 className="text-sm font-bold text-neutral-900">Suggested fees breakdown</h4>
             <div className="mt-3 space-y-2 text-sm">
               <div className="flex items-center justify-between">
                 <span className="text-neutral-600">Service Charge</span>
@@ -279,12 +327,15 @@ export function ShoppingListForm() {
                 <span className="font-semibold text-neutral-900">{DELIVERY_FEE_DISPLAY}</span>
               </div>
               <div className="flex items-center justify-between border-t border-neutral-200 pt-2">
-                <span className="font-bold text-neutral-900">Total Fees</span>
+                <span className="font-bold text-neutral-900">Suggested Total Fees</span>
                 <span className="font-bold text-primary-700">{TOTAL_FEES_DISPLAY}</span>
               </div>
             </div>
-            <p className="mt-3 text-xs text-neutral-500">
-              You also pay for any items purchased. Item cost + {TOTAL_FEES_DISPLAY} fees = your total.
+            <p className="mt-3 text-xs leading-relaxed text-neutral-600">
+              Suggested payment only. Final fees will be calculated by your ChiFy Shopper based on location, weight, and shopper value to purchase / go for errands.
+            </p>
+            <p className="mt-2 text-xs text-neutral-500">
+              You also pay for any items purchased. Item cost + {TOTAL_FEES_DISPLAY} suggested fees = your total.
             </p>
           </div>
 
