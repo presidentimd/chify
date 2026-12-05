@@ -3,6 +3,7 @@ import { Send, Loader2, CheckCircle2, AlertCircle, MessageCircle } from 'lucide-
 import { supabase, type ShoppingRequest, type DeliveryTime } from '@/lib/supabase';
 import {
   WHATSAPP_LINK_NUMBER,
+  SERVICE_AREA,
   SERVICE_CHARGE_DISPLAY,
   DELIVERY_FEE_DISPLAY,
   TOTAL_FEES_DISPLAY,
@@ -11,6 +12,8 @@ import {
 type Status = 'idle' | 'loading' | 'success' | 'error';
 
 const FORMSUBMIT_EMAIL = 'info@chify.com.ng';
+const FORMSPREE_ENDPOINT = import.meta.env.VITE_FORMSPREE_ENDPOINT as string | undefined;
+const SHOPPING_REQUESTS_KEY = 'chify-shopping-requests';
 
 const timeOptions: { value: DeliveryTime; label: string; hint: string }[] = [
   { value: 'urgent', label: 'Urgent', hint: 'Within 1–2 hours' },
@@ -44,6 +47,19 @@ function formatDeliverySelection(deliveryTime: DeliveryTime, value: string): str
   }).format(new Date(value));
 }
 
+function saveShoppingRequestLocally(form: ShoppingRequest, deliverySelection: string): void {
+  try {
+    const saved = localStorage.getItem(SHOPPING_REQUESTS_KEY);
+    const requests = saved
+      ? JSON.parse(saved) as Array<ShoppingRequest & { delivery_selection: string; submitted_at: string }>
+      : [];
+    requests.push({ ...form, delivery_selection: deliverySelection, submitted_at: new Date().toISOString() });
+    localStorage.setItem(SHOPPING_REQUESTS_KEY, JSON.stringify(requests));
+  } catch {
+    return;
+  }
+}
+
 function buildWhatsAppMessage(form: ShoppingRequest, deliverySelection: string): string {
   const lines: string[] = [
     '*New ChiFy Errand Request*',
@@ -52,7 +68,7 @@ function buildWhatsAppMessage(form: ShoppingRequest, deliverySelection: string):
     `*Phone:* ${form.phone}`,
     `*WhatsApp:* ${form.whatsapp}`,
     `*Delivery Address:* ${form.delivery_address}`,
-    `*Location:* Asaba + Environs`,
+    `*Location:* ${SERVICE_AREA}`,
     `*Delivery Time:* ${deliverySelection}`,
   ];
   if (form.budget?.trim()) {
@@ -82,11 +98,12 @@ export function ShoppingListForm() {
   const [status, setStatus] = useState<Status>('idle');
   const [error, setError] = useState('');
   const [deliveryDateTime, setDeliveryDateTime] = useState('');
+  const [whatsappUrl, setWhatsappUrl] = useState('');
 
   const update = (k: keyof ShoppingRequest, v: string) =>
     setForm((f) => ({ ...f, [k]: v }));
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
 
@@ -100,50 +117,38 @@ export function ShoppingListForm() {
     const deliverySelection = formatDeliverySelection(form.delivery_time, deliveryDateTime);
     const message = buildWhatsAppMessage(form, deliverySelection);
 
-    // Open WhatsApp immediately while still in the user-gesture context
-    // so the browser doesn't block the popup.
     const waUrl = `https://wa.me/${WHATSAPP_LINK_NUMBER}?text=${encodeURIComponent(message)}`;
-    window.open(waUrl, '_blank', 'noopener,noreferrer');
+    setWhatsappUrl(waUrl);
 
-    // Send the same order details to info@chify.com.ng via FormSubmit.
-    // Fire Supabase save + FormSubmit email in parallel; neither blocks WhatsApp.
-    const emailPromise = fetch(
-      `https://formsubmit.co/ajax/${encodeURIComponent(FORMSUBMIT_EMAIL)}`,
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-        },
-        body: JSON.stringify({
-          _subject: `New ChiFy Errand Request — ${form.customer_name}`,
-          _template: 'table',
-          'Customer Name': form.customer_name,
-          Phone: form.phone,
-          WhatsApp: form.whatsapp,
-          'Delivery Address': form.delivery_address,
-          Location: 'Asaba + Environs',
-          'Delivery Time': deliverySelection,
-          Budget: form.budget?.trim() || 'Not specified',
-          'Errand / Shopping List': form.shopping_list,
-          'Service Charge': SERVICE_CHARGE_DISPLAY,
-          'Delivery Fee': DELIVERY_FEE_DISPLAY,
-          'Total Fees': TOTAL_FEES_DISPLAY,
-        }),
+    const emailEndpoint = FORMSPREE_ENDPOINT ?? `https://formsubmit.co/ajax/${encodeURIComponent(FORMSUBMIT_EMAIL)}`;
+    const emailPromise = fetch(emailEndpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
       },
-    ).then((res) => res.json());
+      body: JSON.stringify({
+        _subject: `New ChiFy Errand Request — ${form.customer_name}`,
+        _template: 'table',
+        'Customer Name': form.customer_name,
+        Phone: form.phone,
+        WhatsApp: form.whatsapp,
+        'Delivery Address': form.delivery_address,
+        Location: SERVICE_AREA,
+        'Delivery Time': deliverySelection,
+        Budget: form.budget?.trim() || 'Not specified',
+        'Errand / Shopping List': form.shopping_list,
+        'Service Charge': SERVICE_CHARGE_DISPLAY,
+        'Delivery Fee': DELIVERY_FEE_DISPLAY,
+        'Total Fees': TOTAL_FEES_DISPLAY,
+      }),
+    }).catch(() => undefined);
 
+    saveShoppingRequestLocally(form, deliverySelection);
     const dbPromise = supabase
-      ? supabase.from('shopping_requests').insert(form)
+      ? supabase.from('shopping_requests').insert({ ...form, delivery_selection: deliverySelection })
       : Promise.resolve();
-
-    try {
-      await Promise.all([emailPromise, dbPromise]);
-    } catch {
-      // WhatsApp already opened — that's the primary delivery channel.
-      // Email/DB are backup channels; don't block success on them.
-    }
-
+    void Promise.all([emailPromise, dbPromise]).catch(() => undefined);
     setStatus('success');
   };
 
@@ -156,24 +161,31 @@ export function ShoppingListForm() {
               <CheckCircle2 className="h-8 w-8" />
             </div>
             <h3 className="mt-5 font-display text-2xl font-extrabold text-neutral-900">
-              Your list has been sent!
+              Request Sent Successfully! We will contact you soon.
             </h3>
             <p className="mt-3 text-neutral-600">
-              A team member will contact you on WhatsApp shortly to confirm your
-              order and assign a verified shopper.
+              Your errand details have been received and saved. Our team will contact you to confirm your request.
             </p>
-            <div className="mt-5 flex items-center justify-center gap-2 rounded-2xl bg-white px-4 py-3 text-sm text-neutral-600">
-              <MessageCircle className="h-4 w-4 shrink-0 text-[#25D366]" />
-              <span>
-                WhatsApp opened in a new tab — just press Send there to deliver your list to us.
-              </span>
-            </div>
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-6 inline-flex items-center justify-center gap-2 rounded-full bg-[#25D366] px-6 py-3 text-sm font-bold text-white transition-colors hover:bg-[#1fb85a]"
+            >
+              <MessageCircle className="h-4 w-4" />
+              Also send via WhatsApp
+            </a>
+            <p className="mt-3 text-xs text-neutral-500">
+              WhatsApp will open only if you choose the button above.
+            </p>
             <button
               onClick={() => {
                 setForm({
                   customer_name: '', phone: '', whatsapp: '', delivery_address: '',
                   shopping_list: '', budget: '', delivery_time: 'today',
                 });
+                setDeliveryDateTime('');
+                setWhatsappUrl('');
                 setStatus('idle');
               }}
               className="mt-6 rounded-full border border-primary-300 bg-white px-6 py-3 text-sm font-semibold text-primary-700 hover:bg-primary-100"

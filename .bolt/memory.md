@@ -32,7 +32,7 @@
 
 - Stack: Vite + React, Tailwind CSS, Lucide React icons, `@/` path alias to `src/`; `.bolt/prompt` authoritative for global instructions
 - Supabase integrated for form persistence (orders + shopper applications)
-- Shopper form send behavior (final): on Send Request → (1) silently attempt email (Formspree/EmailJS to info@chify.com.ng; failures never shown), (2) ALWAYS open `wa.me` with prefilled message: Full Name, Phone Number, Area in Asaba, Means of Transport — synchronous fallback, works on iPhone Safari, (3) ALWAYS show "Request Sent Successfully! We will contact you soon." — never show "We could not send your request" or any error. `wa.me` allowed as fallback here per explicit user request (supersedes earlier in-page-only rule, but direct api.whatsapp.com redirects still avoided)
+- Shopper form send behavior (final): on Send Request → (1) silently attempt email (Formspree/EmailJS to info@chify.com.ng; failures never shown), (2) ALWAYS open `wa.me` with prefilled message: Full Name, Phone Number, Area in Asaba, Means of Transport — synchronous fallback, works on iPhone Safari, (3) ALWAYS show "Request Sent Successfully! We will contact you soon." — never show "We could not send your request" or any error. `wa.me` allowed as fallback here per explicit user request; direct WhatsApp API redirects are avoided
 - Every shopper request also saved to localStorage and Supabase so admin can review submissions
 - Test case for shopper form: John / 07031009172 / Asaba / Car
 - Branding rebrand applied without rebuilding pages — shared theme, header, footer only
