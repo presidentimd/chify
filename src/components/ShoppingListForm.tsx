@@ -6,7 +6,6 @@ import {
   deliveryFeeByZone,
   formatNgn,
   serviceChargeByWeight,
-  SERVICE_AREA,
   weightOptions,
   WHATSAPP_LINK_NUMBER,
   type LocationZone,
@@ -180,7 +179,7 @@ export function ShoppingListForm() {
     window.open(waUrl, '_blank', 'noopener,noreferrer');
     saveShoppingRequestLocally(request);
     if (supabase) {
-      void supabase.from('shopping_requests').insert(request).then(() => undefined).catch(() => undefined);
+      void Promise.resolve(supabase.from('shopping_requests').insert(request)).catch(() => undefined);
     }
     setWhatsappUrl(waUrl);
     setWhatsappMessage(message);

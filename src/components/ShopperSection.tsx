@@ -85,7 +85,7 @@ export function ShopperSection() {
     window.open(waUrl, '_blank', 'noopener,noreferrer');
     saveShopperRequestLocally(form);
     if (supabase) {
-      void supabase.from('shopper_applications').insert(form).then(() => undefined).catch(() => undefined);
+      void Promise.resolve(supabase.from('shopper_applications').insert(form)).catch(() => undefined);
     }
     setWhatsappUrl(waUrl);
     setWhatsappMessage(message);
