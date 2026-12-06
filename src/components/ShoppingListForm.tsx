@@ -5,7 +5,6 @@ import {
   deltaLocationGroups,
   deliveryFeeByZone,
   formatNgn,
-  formatNgn,
   serviceChargeByWeight,
   SERVICE_AREA,
   weightOptions,
