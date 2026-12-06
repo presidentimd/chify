@@ -4,7 +4,7 @@ import { ChevronDown, HelpCircle } from 'lucide-react';
 const faqs = [
   {
     q: 'How do I pay?',
-    a: 'You pay for your items plus a ₦2,000 service charge and ₦1,000 delivery fee. Payment details are shared with you on WhatsApp before delivery. You can pay via transfer or cash on delivery, depending on what works for you.',
+    a: 'You pay for your items plus an NGN 2,000 service charge and NGN 1,000 delivery fee. Payment details are shared with you on WhatsApp before delivery. You can pay via transfer or cash on delivery, depending on what works for you.',
   },
   {
     q: 'How fast is delivery?',

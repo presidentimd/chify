@@ -105,12 +105,12 @@ export function ShopperSection() {
           </h2>
           <p className="mt-4 text-lg text-neutral-300">
             Join ChiFy and earn up to{' '}
-            <span className="font-bold text-primary-300">₦1,000 per errand task</span>.
+            <span className="font-bold text-primary-300">NGN 1,000 per errand task</span>.
             Handle errands for customers in your area, deliver on your own schedule, and get paid.
           </p>
 
           <div className="mt-8 grid gap-4 sm:grid-cols-3">
-            <Benefit icon={<Wallet className="h-5 w-5" />} title="Earn per task" desc="Up to ₦1,000+" />
+            <Benefit icon={<Wallet className="h-5 w-5" />} title="Earn per task" desc="Up to NGN 1,000+" />
             <Benefit icon={<Bike className="h-5 w-5" />} title="Flexible hours" desc="Work when you want" />
             <Benefit icon={<CheckCircle2 className="h-5 w-5" />} title="Get verified" desc="Join the team" />
           </div>

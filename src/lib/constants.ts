@@ -12,6 +12,6 @@ export const SERVICE_CHARGE = 2000;
 export const DELIVERY_FEE = 1000;
 export const TOTAL_FEES = SERVICE_CHARGE + DELIVERY_FEE;
 
-export const SERVICE_CHARGE_DISPLAY = '₦2,000';
-export const DELIVERY_FEE_DISPLAY = '₦1,000';
-export const TOTAL_FEES_DISPLAY = '₦3,000';
+export const SERVICE_CHARGE_DISPLAY = 'NGN 2,000';
+export const DELIVERY_FEE_DISPLAY = 'NGN 1,000';
+export const TOTAL_FEES_DISPLAY = 'NGN 3,000';

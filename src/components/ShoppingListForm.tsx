@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Send, Loader2, CheckCircle2, AlertCircle, MessageCircle } from 'lucide-react';
+import { Send, Loader2, CheckCircle2, AlertCircle, MessageCircle, Copy, Check } from 'lucide-react';
 import { supabase, type ShoppingRequest, type DeliveryTime } from '@/lib/supabase';
 import {
   WHATSAPP_LINK_NUMBER,
@@ -60,6 +60,36 @@ function saveShoppingRequestLocally(form: ShoppingRequest, deliverySelection: st
   }
 }
 
+function formatBudget(value: string | undefined): string {
+  const trimmed = value?.trim();
+  if (!trimmed) {
+    return 'Not specified';
+  }
+  const normalized = trimmed.replace(/\u20A6\s*/g, 'NGN ');
+  return /^NGN\b/i.test(normalized) ? normalized : `NGN ${normalized}`;
+}
+
+function copyText(text: string): Promise<boolean> {
+  if (navigator.clipboard?.writeText) {
+    return navigator.clipboard.writeText(text).then(() => true).catch(() => copyTextWithTextArea(text));
+  }
+  return copyTextWithTextArea(text);
+}
+
+function copyTextWithTextArea(text: string): Promise<boolean> {
+  const textArea = document.createElement('textarea');
+  textArea.value = text;
+  textArea.setAttribute('readonly', '');
+  textArea.style.position = 'fixed';
+  textArea.style.opacity = '0';
+  document.body.appendChild(textArea);
+  textArea.focus();
+  textArea.select();
+  const copied = document.execCommand('copy');
+  document.body.removeChild(textArea);
+  return Promise.resolve(copied);
+}
+
 function buildWhatsAppMessage(form: ShoppingRequest, deliverySelection: string): string {
   const lines: string[] = [
     '*New ChiFy Errand Request*',
@@ -72,7 +102,7 @@ function buildWhatsAppMessage(form: ShoppingRequest, deliverySelection: string):
     `*Delivery Time:* ${deliverySelection}`,
   ];
   if (form.budget?.trim()) {
-    lines.push(`*Budget:* ${form.budget}`);
+    lines.push(`*Budget:* ${formatBudget(form.budget)}`);
   }
   lines.push('');
   lines.push('*Errand / Shopping List:*');
@@ -99,6 +129,8 @@ export function ShoppingListForm() {
   const [error, setError] = useState('');
   const [deliveryDateTime, setDeliveryDateTime] = useState('');
   const [whatsappUrl, setWhatsappUrl] = useState('');
+  const [whatsappMessage, setWhatsappMessage] = useState('');
+  const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'error'>('idle');
 
   const update = (k: keyof ShoppingRequest, v: string) =>
     setForm((f) => ({ ...f, [k]: v }));
@@ -119,6 +151,7 @@ export function ShoppingListForm() {
 
     const waUrl = `https://wa.me/${WHATSAPP_LINK_NUMBER}?text=${encodeURIComponent(message)}`;
     setWhatsappUrl(waUrl);
+    setWhatsappMessage(message);
 
     const emailEndpoint = FORMSPREE_ENDPOINT ?? `https://formsubmit.co/ajax/${encodeURIComponent(FORMSUBMIT_EMAIL)}`;
     const emailPromise = fetch(emailEndpoint, {
@@ -136,7 +169,7 @@ export function ShoppingListForm() {
         'Delivery Address': form.delivery_address,
         Location: SERVICE_AREA,
         'Delivery Time': deliverySelection,
-        Budget: form.budget?.trim() || 'Not specified',
+        Budget: formatBudget(form.budget),
         'Errand / Shopping List': form.shopping_list,
         'Service Charge': SERVICE_CHARGE_DISPLAY,
         'Delivery Fee': DELIVERY_FEE_DISPLAY,
@@ -166,17 +199,29 @@ export function ShoppingListForm() {
             <p className="mt-3 text-neutral-600">
               Your errand details have been received and saved. Our team will contact you to confirm your request.
             </p>
-            <a
-              href={whatsappUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-6 inline-flex items-center justify-center gap-2 rounded-full bg-[#25D366] px-6 py-3 text-sm font-bold text-white transition-colors hover:bg-[#1fb85a]"
-            >
-              <MessageCircle className="h-4 w-4" />
-              Also send via WhatsApp
-            </a>
+            <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-[#25D366] px-6 py-3 text-sm font-bold text-white transition-colors hover:bg-[#1fb85a]"
+              >
+                <MessageCircle className="h-4 w-4" />
+                Also send via WhatsApp
+              </a>
+              <button
+                type="button"
+                onClick={() => {
+                  void copyText(whatsappMessage).then((copied) => setCopyStatus(copied ? 'copied' : 'error'));
+                }}
+                className="inline-flex items-center justify-center gap-2 rounded-full border border-primary-300 bg-white px-6 py-3 text-sm font-bold text-primary-700 transition-colors hover:bg-primary-100"
+              >
+                {copyStatus === 'copied' ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+                {copyStatus === 'copied' ? 'Copied!' : copyStatus === 'error' ? 'Try Again' : 'Copy My List'}
+              </button>
+            </div>
             <p className="mt-3 text-xs text-neutral-500">
-              WhatsApp will open only if you choose the button above.
+              WhatsApp opens only if you choose it. Copy My List copies the full request message.
             </p>
             <button
               onClick={() => {
@@ -186,6 +231,8 @@ export function ShoppingListForm() {
                 });
                 setDeliveryDateTime('');
                 setWhatsappUrl('');
+                setWhatsappMessage('');
+                setCopyStatus('idle');
                 setStatus('idle');
               }}
               className="mt-6 rounded-full border border-primary-300 bg-white px-6 py-3 text-sm font-semibold text-primary-700 hover:bg-primary-100"
@@ -277,7 +324,7 @@ export function ShoppingListForm() {
               <input
                 value={form.budget}
                 onChange={(e) => update('budget', e.target.value)}
-                placeholder="e.g. ₦150,000"
+                placeholder="e.g. NGN 150,000"
                 className={inputCls}
               />
             </Field>

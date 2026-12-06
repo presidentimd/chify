@@ -22,7 +22,6 @@ export function Contact() {
             icon={<Mail className="h-6 w-6" />}
             title="Email us"
             value="info@chify.com.ng"
-            href="mailto:info@chify.com.ng"
             tone="primary"
           />
           <ContactCard

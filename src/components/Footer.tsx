@@ -39,7 +39,7 @@ export function Footer() {
             <ul className="mt-4 space-y-3 text-sm">
               <li className="flex items-center gap-2">
                 <Mail className="h-4 w-4 text-primary-400" />
-                <a href="mailto:info@chify.com.ng" className="hover:text-primary-400">info@chify.com.ng</a>
+                <span>info@chify.com.ng</span>
               </li>
               <li className="flex items-center gap-2">
                 <MessageCircle className="h-4 w-4 text-primary-400" />

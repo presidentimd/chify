@@ -82,7 +82,7 @@ export function Pricing() {
               <span className="text-primary-700">{TOTAL_FEES_DISPLAY}</span>
             </p>
             <p className="mt-2 text-sm text-neutral-500">
-              Example: ₦15,000 items + {TOTAL_FEES_DISPLAY} fees = ₦18,000 total.
+              Example: NGN 15,000 items + {TOTAL_FEES_DISPLAY} fees = NGN 18,000 total.
             </p>
           </div>
         </div>
