@@ -4,7 +4,7 @@ import { ChevronDown, HelpCircle } from 'lucide-react';
 const faqs = [
   {
     q: 'How do I pay?',
-    a: 'You pay for your items plus an NGN 2,000 service charge and NGN 1,000 delivery fee. Payment details are shared with you on WhatsApp before delivery. You can pay via transfer or cash on delivery, depending on what works for you.',
+    a: 'You pay for your items plus a service charge based on your load size (from NGN 1,500) and a delivery fee your ChiFy Shopper confirms based on the distance from the purchase point to your address. Payment details are shared with you on WhatsApp before delivery. You can pay via transfer or cash on delivery, depending on what works for you.',
   },
   {
     q: 'How fast is delivery?',

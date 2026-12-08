@@ -25,7 +25,7 @@ export function Hero() {
           <img
             src="/d836eeb6-b1d9-4bd4-bce4-2356d04f4565.jpeg"
             alt="Send us your list and relax with ChiFy Shopper"
-            className="block h-auto w-full object-contain"
+            className="mx-auto block max-h-[85vh] w-auto max-w-full object-contain"
             fetchPriority="high"
           />
         </div>

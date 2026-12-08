@@ -33,7 +33,7 @@ export function HowItWorks() {
             src="/db3eb536-ea4d-42c1-bcc9-47162798f9a2.jpeg"
             alt="ChiFy your personal shopper in Asaba"
             loading="lazy"
-            className="block h-auto w-full object-contain"
+            className="mx-auto block max-h-[85vh] w-auto max-w-full object-contain"
           />
         </div>
         <div className="mx-auto mt-14 max-w-2xl text-center">

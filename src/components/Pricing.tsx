@@ -1,14 +1,5 @@
 import { Tag, MapPin, Bike, Wrench } from 'lucide-react';
-import { deliveryFeeByZone, formatNgn, serviceChargeByWeight, weightOptions, type LocationZone, type WeightOption } from '@/lib/constants';
-
-const zoneRows: { zone: LocationZone; label: string }[] = [
-  { zone: 'Asaba Central', label: 'Asaba Central (Summit, Cable Point, GRA, Nnebisi Road + more)' },
-  { zone: 'Asaba Nearby', label: 'Asaba Nearby (Okpanam, Ibusa, Ogwashi-Uku, Issele-Uku + more)' },
-  { zone: 'Warri / Effurun / Uvwie', label: 'Warri, Effurun, Udu, Osubi, Ekpan + more' },
-  { zone: 'Ughelli / Sapele / Abraka', label: 'Ughelli, Sapele, Abraka, Oghara, Koko + more' },
-  { zone: 'Agbor / Oleh / Ozoro / Kwale', label: 'Agbor, Oleh, Ozoro, Kwale, Bomadi, Burutu + more' },
-  { zone: 'Other Delta Town', label: 'Any other town in Delta State' },
-];
+import { formatNgn, serviceChargeByWeight, weightOptions, type WeightOption } from '@/lib/constants';
 
 function weightLabel(weight: WeightOption): string {
   return weightOptions.find((option) => option.value === weight)?.label ?? weight;
@@ -85,28 +76,21 @@ export function Pricing() {
                 <span className="font-display text-2xl font-extrabold text-primary-700">NGN 1,000 – 3,000</span>
               </div>
               <p className="mt-3 text-neutral-600">
-                Delivery fee is based on your location. We cover all of Delta State.
+                Delivery fee depends on the distance from the purchase point to your delivery address.
               </p>
-              <div className="mt-5 space-y-1.5 rounded-2xl bg-primary-50 p-4 text-sm text-primary-800">
-                {zoneRows.map((row) => (
-                  <div key={row.zone} className="flex items-center justify-between gap-2">
-                    <span className="flex items-start gap-1.5">
-                      <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-                      <span>{row.label}</span>
-                    </span>
-                    <span className="font-bold">{formatNgn(deliveryFeeByZone[row.zone])}</span>
-                  </div>
-                ))}
+              <div className="mt-5 flex items-center gap-2 rounded-2xl bg-primary-50 p-4 text-sm text-primary-800">
+                <MapPin className="h-4 w-4 shrink-0" />
+                <span>Your ChiFy Shopper confirms the exact delivery fee before buying — it varies by purchase point and delivery location.</span>
               </div>
             </div>
           </div>
 
           <div className="mt-8 rounded-2xl bg-neutral-50 p-6 text-center">
             <p className="text-sm font-semibold text-neutral-700">
-              Your exact total fees = Service Charge (by load size) + Delivery Fee (by location), shown in the order form before you send.
+              Total fees = Service Charge (by load size) + Delivery Fee (confirmed by your shopper based on distance).
             </p>
             <p className="mt-2 text-sm text-neutral-500">
-              Example: NGN 15,000 items + NGN 3,000 fees (Light load, Asaba Central) = NGN 18,000 total. You also pay for items purchased.
+              Example: NGN 15,000 items + NGN 1,500 service charge (Light load) + delivery fee = your total. You also pay for items purchased.
             </p>
           </div>
         </div>

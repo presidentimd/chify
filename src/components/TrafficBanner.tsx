@@ -6,7 +6,7 @@ export function TrafficBanner() {
           src="/a04191d8-aac6-45ec-8d41-6b5ee22d9d69.jpeg"
           alt="Too much traffic? ChiFy has got you"
           loading="lazy"
-          className="block h-auto w-full object-contain"
+          className="mx-auto block max-h-[85vh] w-auto max-w-full object-contain"
         />
       </div>
     </section>

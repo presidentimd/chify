@@ -104,7 +104,7 @@ export function ShopperSection() {
             src="/4b648abf-b234-4c3e-803c-d447f56845b5.jpeg"
             alt="Become a ChiFy Shopper"
             loading="lazy"
-            className="block h-auto w-full object-contain"
+            className="mx-auto block max-h-[85vh] w-auto max-w-full object-contain"
           />
         </div>
 

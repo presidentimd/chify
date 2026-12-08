@@ -41,15 +41,6 @@ export const deltaLocationGroups: DeltaLocationGroup[] = [
   },
 ];
 
-export const deliveryFeeByZone: Record<LocationZone, number> = {
-  'Asaba Central': 1000,
-  'Asaba Nearby': 2000,
-  'Warri / Effurun / Uvwie': 2000,
-  'Ughelli / Sapele / Abraka': 2000,
-  'Agbor / Oleh / Ozoro / Kwale': 3000,
-  'Other Delta Town': 3000,
-};
-
 export const serviceChargeByWeight: Record<WeightOption, number> = {
   light: 1500,
   medium: 2000,

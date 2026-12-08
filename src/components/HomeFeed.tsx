@@ -204,7 +204,7 @@ function Gallery() {
       <div className="mt-6 flex snap-x gap-4 overflow-x-auto pb-4 scrollbar-hide">
         {posters.map((poster) => (
           <div key={poster.src} className="w-[76vw] max-w-[330px] shrink-0 snap-start overflow-hidden rounded-[2rem] border border-white/10 bg-white/5 shadow-2xl shadow-black/20">
-            <img src={poster.src} alt={poster.alt} loading="lazy" className="block h-auto w-full object-contain" />
+            <img src={poster.src} alt={poster.alt} loading="lazy" className="mx-auto block max-h-[85vh] w-auto max-w-full object-contain" />
           </div>
         ))}
       </div>

@@ -3,7 +3,6 @@ import { AlertCircle, Check, CheckCircle2, Copy, Loader2, MapPin, MessageCircle,
 import { copyText } from '@/lib/copyText';
 import {
   deltaLocationGroups,
-  deliveryFeeByZone,
   formatNgn,
   serviceChargeByWeight,
   weightOptions,
@@ -85,8 +84,9 @@ function buildWhatsAppMessage(request: ShoppingRequest): string {
     '*Errand List:*',
     request.shopping_list,
     '',
-    `*Total Fees:* ${formatNgn(request.total_fees)}`,
-    'This price is locked. Shopper cannot change it unless customer adds more items.',
+    `*Service Charge:* ${formatNgn(request.service_charge)}`,
+    '*Delivery Fee:* ChiFy Shopper confirms this based on distance (purchase point to delivery address)',
+    'Service charge is locked. Shopper cannot change it unless customer adds more items.',
     `You also pay for items purchased. Item cost + Total Fees above = your total.`,
   ].join('\n');
 }
@@ -126,8 +126,6 @@ export function ShoppingListForm() {
   const locationReady = Boolean(selectedZone && selectedLocation);
   const weightReady = Boolean(form.weight);
   const serviceCharge = form.weight ? serviceChargeByWeight[form.weight] : 0;
-  const deliveryFee = selectedZone ? deliveryFeeByZone[selectedZone] : 0;
-  const totalFees = serviceCharge + deliveryFee;
 
   const update = (key: keyof ShoppingRequest, value: string) => {
     setForm((current) => ({ ...current, [key]: value }));
@@ -170,8 +168,8 @@ export function ShoppingListForm() {
       location_zone: selectedZone,
       delivery_selection: deliverySelection,
       service_charge: serviceCharge,
-      delivery_fee: deliveryFee,
-      total_fees: totalFees,
+      delivery_fee: 0,
+      total_fees: serviceCharge,
     };
     const message = buildWhatsAppMessage(request);
     const waUrl = `https://wa.me/${WHATSAPP_LINK_NUMBER}?text=${encodeURIComponent(message)}`;
@@ -354,20 +352,20 @@ export function ShoppingListForm() {
             <div className="rounded-2xl border-2 border-primary-300 bg-primary-50 p-5">
               <div className="flex items-center gap-2 text-sm font-bold text-primary-900">
                 <Scale className="h-4 w-4" />
-                Locked price for this request
+                Your fees for this request
               </div>
               <div className="mt-4 space-y-2 text-sm">
-                <div className="flex items-center justify-between"><span className="text-neutral-600">Service Charge</span><span className="font-semibold text-neutral-900">{formatNgn(serviceCharge)}</span></div>
-                <div className="flex items-center justify-between"><span className="text-neutral-600">Delivery Fee</span><span className="font-semibold text-neutral-900">{formatNgn(deliveryFee)}</span></div>
-                <div className="flex items-center justify-between border-t border-primary-200 pt-3"><span className="font-extrabold text-neutral-900">Your Exact Total Fees</span><span className="font-extrabold text-primary-700">{formatNgn(totalFees)}</span></div>
+                <div className="flex items-center justify-between"><span className="text-neutral-600">Service Charge ({form.weight ? weightOptions.find((option) => option.value === form.weight)?.label : ''} load)</span><span className="font-semibold text-neutral-900">{formatNgn(serviceCharge)}</span></div>
+                <div className="flex items-center justify-between"><span className="text-neutral-600">Delivery Fee</span><span className="font-semibold text-neutral-900">Confirmed by your shopper</span></div>
+                <div className="flex items-center justify-between border-t border-primary-200 pt-3"><span className="font-extrabold text-neutral-900">Your Total Fees</span><span className="font-extrabold text-primary-700">{formatNgn(serviceCharge)} + delivery fee</span></div>
               </div>
-              <p className="mt-4 text-xs leading-relaxed text-neutral-700">This price is locked. Shopper cannot change it unless customer adds more items.</p>
+              <p className="mt-4 text-xs leading-relaxed text-neutral-700">Service charge is locked. Shopper cannot change it unless customer adds more items. The delivery fee depends on the distance from the purchase point to your delivery address — your ChiFy Shopper confirms it before buying.</p>
               <p className="mt-2 text-xs leading-relaxed text-neutral-600">You also pay for items purchased. Item cost + Total Fees above = your total.</p>
             </div>
           ) : (
             <div className="flex items-center gap-3 rounded-2xl border border-dashed border-primary-200 bg-primary-50/50 p-4 text-sm text-primary-800">
               <MapPin className="h-5 w-5 shrink-0" />
-              Select your Delta State location and load size to see your exact total fees.
+              Select your Delta State location and load size to see your service charge.
             </div>
           )}
 

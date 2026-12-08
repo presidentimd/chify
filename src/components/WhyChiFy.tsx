@@ -37,7 +37,7 @@ export function WhyChiFy() {
             src="/4aad633b-7463-4feb-829d-9c2e933a3ca4.jpeg"
             alt="ChiFy brings joy in abundance"
             loading="lazy"
-            className="block h-auto w-full object-contain"
+            className="mx-auto block max-h-[85vh] w-auto max-w-full object-contain"
           />
         </div>
         <div className="mx-auto mt-14 max-w-2xl text-center">

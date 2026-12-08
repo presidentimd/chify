@@ -14,27 +14,36 @@ function WhatsAppGlyph({ className }: { className?: string }) {
 
 export function WhatsAppButton() {
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-20 z-[60] flex justify-center px-4 sm:bottom-6 sm:justify-end sm:px-6">
-      <button
-        type="button"
-        onClick={() => scrollToForm('errand-form')}
-        aria-label="Go to the errand form"
-        className="pointer-events-auto inline-flex items-center gap-2 rounded-full bg-accent-500 px-5 py-3.5 text-sm font-extrabold text-neutral-950 shadow-2xl shadow-accent-500/30 transition-all hover:-translate-y-1 hover:bg-accent-400 sm:px-6 sm:text-base"
-      >
-        <ShoppingBag className="h-5 w-5" />
-        Send Your List
-      </button>
-      <a
-        href={waUrl}
-        title="Chat with ChiFy on WhatsApp"
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="Chat with ChiFy on WhatsApp"
-        className="pointer-events-auto absolute bottom-0 left-5 flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-2xl shadow-[#25D366]/40 transition-all hover:-translate-y-1 hover:scale-105 sm:left-6"
-      >
-        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#25D366] opacity-30" />
-        <WhatsAppGlyph className="relative h-7 w-7" />
-      </a>
+    <div className="pointer-events-none fixed inset-x-0 bottom-20 z-[60] flex justify-center px-4 sm:bottom-6">
+      <div className="pointer-events-auto flex flex-nowrap items-center justify-center gap-3 rounded-full border border-neutral-200/60 bg-white/85 p-1.5 pl-2 shadow-2xl shadow-primary-900/20 backdrop-blur">
+        <a
+          href={waUrl}
+          title="Chat with ChiFy on WhatsApp"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Chat with ChiFy on WhatsApp"
+          className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#25D366] text-white shadow-lg shadow-[#25D366]/40 transition-all hover:scale-105"
+        >
+          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#25D366] opacity-30" />
+          <WhatsAppGlyph className="relative h-6 w-6" />
+        </a>
+        <button
+          type="button"
+          onClick={() => scrollToForm('errand-form')}
+          className="inline-flex shrink-0 items-center gap-2 rounded-full bg-accent-500 px-4 py-2.5 text-sm font-extrabold text-neutral-950 transition-all hover:bg-accent-400"
+        >
+          <ShoppingBag className="h-4 w-4" />
+          Send Your List
+        </button>
+        <a
+          href="https://www.netlify.com"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="hidden shrink-0 items-center gap-1.5 rounded-full bg-neutral-950 px-3 py-2 text-[11px] font-semibold text-white transition-colors hover:bg-neutral-800 sm:inline-flex"
+        >
+          Powered by Netlify
+        </a>
+      </div>
     </div>
   );
 }
