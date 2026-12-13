@@ -14,8 +14,8 @@ function WhatsAppGlyph({ className }: { className?: string }) {
 
 export function WhatsAppButton() {
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-[60] flex justify-center px-3 pb-3">
-      <div className="pointer-events-auto flex flex-nowrap items-center justify-center gap-2 rounded-full border border-neutral-200/60 bg-white/85 p-1.5 pl-2 shadow-2xl shadow-primary-900/20 backdrop-blur sm:gap-3">
+    <div className="pointer-events-none fixed inset-x-0 bottom-20 z-[60] flex justify-center px-4 sm:bottom-6">
+      <div className="pointer-events-auto flex flex-nowrap items-center justify-center gap-3 rounded-full border border-neutral-200/60 bg-white/85 p-1.5 pl-2 shadow-2xl shadow-primary-900/20 backdrop-blur">
         <a
           href={waUrl}
           title="Chat with ChiFy on WhatsApp"
@@ -30,7 +30,7 @@ export function WhatsAppButton() {
         <button
           type="button"
           onClick={() => scrollToForm('errand-form')}
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-accent-500 px-3.5 py-2.5 text-[13px] font-extrabold text-neutral-950 transition-all hover:bg-accent-400 sm:px-4 sm:text-sm"
+          className="inline-flex shrink-0 items-center gap-2 rounded-full bg-accent-500 px-4 py-2.5 text-sm font-extrabold text-neutral-950 transition-all hover:bg-accent-400"
         >
           <ShoppingBag className="h-4 w-4" />
           Send Your List
@@ -39,7 +39,7 @@ export function WhatsAppButton() {
           href="https://www.netlify.com"
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex shrink-0 items-center gap-1 rounded-full bg-neutral-950 px-2.5 py-2 text-[10px] font-semibold text-white transition-colors hover:bg-neutral-800 sm:gap-1.5 sm:px-3 sm:text-[11px]"
+          className="hidden shrink-0 items-center gap-1.5 rounded-full bg-neutral-950 px-3 py-2 text-[11px] font-semibold text-white transition-colors hover:bg-neutral-800 sm:inline-flex"
         >
           Powered by Netlify
         </a>

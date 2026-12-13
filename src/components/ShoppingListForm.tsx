@@ -1,5 +1,5 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
-import { AlertCircle, Check, CheckCircle2, Copy, Loader2, MapPin, MessageCircle, Scale, Search, Send } from 'lucide-react';
+import { AlertCircle, Check, CheckCircle2, Copy, Loader2, MapPin, MessageCircle, Scale, Send } from 'lucide-react';
 import { copyText } from '@/lib/copyText';
 import {
   deltaLocationGroups,
@@ -10,7 +10,6 @@ import {
   type LocationZone,
 } from '@/lib/constants';
 import { supabase, type ShoppingRequest, type DeliveryTime } from '@/lib/supabase';
-import { ORDER_STEPS, normalizeTrackingCode, fetchOrder, type TrackedOrder } from '@/lib/tracking';
 
 type Status = 'idle' | 'loading' | 'success' | 'error';
 type SavedShoppingRequest = ShoppingRequest & { submitted_at: string };
@@ -56,15 +55,6 @@ function formatBudget(value: string | undefined): string {
   }
   const normalized = trimmed.replace(/\u20A6\s*/g, 'NGN ');
   return /^NGN\b/i.test(normalized) ? normalized : `NGN ${normalized}`;
-}
-
-function makeTrackingCode(): string {
-  const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  let code = '';
-  for (let i = 0; i < 6; i += 1) {
-    code += alphabet[Math.floor(Math.random() * alphabet.length)];
-  }
-  return `CHF-${code}`;
 }
 
 function saveShoppingRequestLocally(request: ShoppingRequest): void {
@@ -128,11 +118,6 @@ export function ShoppingListForm() {
   const [whatsappUrl, setWhatsappUrl] = useState('');
   const [whatsappMessage, setWhatsappMessage] = useState('');
   const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'error'>('idle');
-  const [trackingCode, setTrackingCode] = useState('');
-  const [trackInput, setTrackInput] = useState('');
-  const [trackLoading, setTrackLoading] = useState(false);
-  const [trackedOrder, setTrackedOrder] = useState<TrackedOrder | null>(null);
-  const [trackError, setTrackError] = useState('');
 
   const selectedZone: LocationZone | '' = locationChoice === 'Other Delta Town'
     ? 'Other Delta Town'
@@ -177,7 +162,6 @@ export function ShoppingListForm() {
 
     setStatus('loading');
     const deliverySelection = formatDeliverySelection(form.delivery_time, deliveryDateTime);
-    const trackingCode = makeTrackingCode();
     const request: ShoppingRequest = {
       ...form,
       location: selectedLocation,
@@ -186,8 +170,6 @@ export function ShoppingListForm() {
       service_charge: serviceCharge,
       delivery_fee: 0,
       total_fees: serviceCharge,
-      tracking_code: trackingCode,
-      status: 'received',
     };
     const message = buildWhatsAppMessage(request);
     const waUrl = `https://wa.me/${WHATSAPP_LINK_NUMBER}?text=${encodeURIComponent(message)}`;
@@ -199,28 +181,7 @@ export function ShoppingListForm() {
     }
     setWhatsappUrl(waUrl);
     setWhatsappMessage(message);
-    setTrackingCode(trackingCode);
     setStatus('success');
-  };
-
-  const handleTrack = () => {
-    const code = normalizeTrackingCode(trackInput);
-    if (!code) {
-      setTrackError('Enter the tracking code from your confirmation, e.g. CHF-4KP9QW.');
-      return;
-    }
-    setTrackLoading(true);
-    setTrackError('');
-    void fetchOrder(code)
-      .then((order) => {
-        if (order) {
-          setTrackedOrder(order);
-        } else {
-          setTrackedOrder(null);
-          setTrackError('No order found for that code. Check the code and try again.');
-        }
-      })
-      .finally(() => setTrackLoading(false));
   };
 
   if (status === 'success') {
@@ -235,13 +196,8 @@ export function ShoppingListForm() {
               Request Sent Successfully! We will contact you soon.
             </h3>
             <p className="mt-3 text-neutral-600">
-              Your request is saved. Keep your tracking code — use it any time to see your order progress as your shopper fulfills it.
+              Your request is saved. Use either backup below to share the same complete list.
             </p>
-            <div className="mx-auto mt-5 max-w-xs rounded-2xl border-2 border-dashed border-primary-300 bg-white p-4">
-              <div className="text-xs font-semibold uppercase tracking-wider text-neutral-500">Your tracking code</div>
-              <div className="mt-1 font-display text-2xl font-extrabold tracking-wide text-primary-700">{trackingCode}</div>
-            </div>
-            <p className="mt-3 text-sm font-semibold text-primary-800">Track this order in the Track My Order panel on this page.</p>
             <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
               <a
                 href={whatsappUrl}
@@ -271,7 +227,6 @@ export function ShoppingListForm() {
                 setWhatsappUrl('');
                 setWhatsappMessage('');
                 setCopyStatus('idle');
-                setTrackingCode('');
                 setStatus('idle');
               }}
               className="mt-6 rounded-full border border-primary-300 bg-white px-6 py-3 text-sm font-semibold text-primary-700 hover:bg-primary-100"
@@ -296,15 +251,6 @@ export function ShoppingListForm() {
             Send your list from anywhere in Delta State and a verified ChiFy Shopper will handle it.
           </p>
         </div>
-
-        <TrackOrderPanel
-          trackInput={trackInput}
-          setTrackInput={setTrackInput}
-          trackLoading={trackLoading}
-          trackedOrder={trackedOrder}
-          trackError={trackError}
-          onTrack={handleTrack}
-        />
 
         <form id="errand-form" onSubmit={handleSubmit} className="mt-10 space-y-5 rounded-3xl border border-neutral-200 bg-white p-6 shadow-xl shadow-primary-900/5 sm:p-8">
           <div className="grid gap-5 sm:grid-cols-2">
@@ -435,79 +381,6 @@ export function ShoppingListForm() {
 }
 
 const inputCls = 'w-full rounded-xl border border-neutral-200 bg-neutral-50 px-4 py-3 text-sm text-neutral-900 placeholder:text-neutral-400 transition-colors focus:border-primary-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-500/20';
-
-type TrackOrderPanelProps = {
-  trackInput: string;
-  setTrackInput: (value: string) => void;
-  trackLoading: boolean;
-  trackedOrder: TrackedOrder | null;
-  trackError: string;
-  onTrack: () => void;
-};
-
-function TrackOrderPanel({ trackInput, setTrackInput, trackLoading, trackedOrder, trackError, onTrack }: TrackOrderPanelProps) {
-  const currentStep = trackedOrder ? ORDER_STEPS.findIndex((step) => step.value === trackedOrder.status) : -1;
-
-  return (
-    <div id="track-order" className="mt-10 rounded-3xl border border-neutral-200 bg-white p-6 shadow-xl shadow-primary-900/5 sm:p-8">
-      <div className="flex items-center gap-2 text-sm font-bold text-primary-900">
-        <Search className="h-4 w-4" />
-        Track My Order
-      </div>
-      <p className="mt-2 text-sm text-neutral-600">Enter the tracking code from your confirmation to see your order progress.</p>
-      <div className="mt-4 flex flex-col gap-3 sm:flex-row">
-        <input
-          value={trackInput}
-          onChange={(event) => setTrackInput(event.target.value.toUpperCase())}
-          onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); onTrack(); } }}
-          placeholder="e.g. CHF-4KP9QW"
-          className={`${inputCls} flex-1 uppercase tracking-wide`}
-        />
-        <button
-          type="button"
-          onClick={onTrack}
-          disabled={trackLoading}
-          className="inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-6 py-3 text-sm font-bold text-white transition-colors hover:bg-primary-700 disabled:opacity-70"
-        >
-          {trackLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
-          Track Order
-        </button>
-      </div>
-
-      {trackError && (
-        <div className="mt-4 flex items-start gap-2 rounded-xl bg-red-50 p-4 text-sm text-red-700">
-          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-          <span>{trackError}</span>
-        </div>
-      )}
-
-      {trackedOrder && (
-        <div className="mt-5 rounded-2xl border border-primary-200 bg-primary-50 p-5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="font-display text-lg font-extrabold text-primary-900">{trackedOrder.tracking_code}</span>
-            <span className="rounded-full bg-white px-3 py-1 text-xs font-bold text-primary-700">{trackedOrder.customer_name} · {trackedOrder.location}</span>
-          </div>
-          <ol className="mt-4 space-y-3">
-            {ORDER_STEPS.map((step, index) => {
-              const done = currentStep >= index;
-              return (
-                <li key={step.value} className="flex items-center gap-3">
-                  <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ${done ? 'bg-primary-600 text-white' : 'bg-white text-neutral-400 border border-neutral-200'}`}>
-                    {done ? <Check className="h-4 w-4" /> : index + 1}
-                  </span>
-                  <span>
-                    <span className={`block text-sm font-bold ${done ? 'text-neutral-900' : 'text-neutral-400'}`}>{step.label}</span>
-                    <span className="block text-xs text-neutral-500">{step.hint}</span>
-                  </span>
-                </li>
-              );
-            })}
-          </ol>
-        </div>
-      )}
-    </div>
-  );
-}
 
 function Field({ label, required, children }: { label: string; required?: boolean; children: ReactNode }) {
   return (

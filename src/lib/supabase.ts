@@ -26,8 +26,6 @@ export interface ShoppingRequest {
   service_charge: number;
   delivery_fee: number;
   total_fees: number;
-  tracking_code?: string;
-  status?: string;
 }
 
 export interface ShopperApplication {
