@@ -14,7 +14,7 @@ function WhatsAppGlyph({ className }: { className?: string }) {
 
 export function WhatsAppButton() {
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-[60] flex justify-center px-3 pb-3">
+    <div className="pointer-events-none fixed inset-x-0 bottom-20 z-[60] flex justify-center px-4 sm:bottom-6">
       <div className="pointer-events-auto flex flex-nowrap items-center justify-center gap-2 rounded-full border border-neutral-200/60 bg-white/85 p-1.5 pl-2 shadow-2xl shadow-primary-900/20 backdrop-blur sm:gap-3">
         <a
           href={waUrl}
