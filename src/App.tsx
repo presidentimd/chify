@@ -12,12 +12,14 @@ import { FAQ } from '@/components/FAQ';
 import { Contact } from '@/components/Contact';
 import { Footer } from '@/components/Footer';
 import { WhatsAppButton } from '@/components/WhatsAppButton';
+import { GreetingCard } from '@/components/GreetingCard';
 import { TrafficBanner } from '@/components/TrafficBanner';
 
 export default function App() {
   return (
     <div className="min-h-screen bg-white">
       <Navbar />
+      <GreetingCard />
       <main>
         <Hero />
         <HomeFeed />

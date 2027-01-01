@@ -14,15 +14,15 @@ function WhatsAppGlyph({ className }: { className?: string }) {
 
 export function WhatsAppButton() {
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-20 z-[60] flex justify-center px-4 sm:bottom-6">
-      <div className="pointer-events-auto flex flex-nowrap items-center justify-center gap-3 rounded-full border border-neutral-200/60 bg-white/85 p-1.5 pl-2 shadow-2xl shadow-primary-900/20 backdrop-blur">
+    <>
+      <div className="pointer-events-none fixed bottom-0 left-0 z-[60] flex items-center gap-2 pb-3 pl-3 sm:gap-3 sm:pb-4 sm:pl-4">
         <a
           href={waUrl}
           title="Chat with ChiFy on WhatsApp"
           target="_blank"
           rel="noopener noreferrer"
           aria-label="Chat with ChiFy on WhatsApp"
-          className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#25D366] text-white shadow-lg shadow-[#25D366]/40 transition-all hover:scale-105"
+          className="pointer-events-auto relative flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#25D366] text-white shadow-lg shadow-[#25D366]/40 transition-all hover:scale-105"
         >
           <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#25D366] opacity-30" />
           <WhatsAppGlyph className="relative h-6 w-6" />
@@ -30,20 +30,20 @@ export function WhatsAppButton() {
         <button
           type="button"
           onClick={() => scrollToForm('errand-form')}
-          className="inline-flex shrink-0 items-center gap-2 rounded-full bg-accent-500 px-4 py-2.5 text-sm font-extrabold text-neutral-950 transition-all hover:bg-accent-400"
+          className="pointer-events-auto inline-flex shrink-0 items-center gap-1.5 rounded-full bg-accent-500 px-3.5 py-2.5 text-[13px] font-extrabold text-neutral-950 transition-all hover:bg-accent-400 sm:gap-2 sm:px-4 sm:text-sm"
         >
           <ShoppingBag className="h-4 w-4" />
           Send Your List
         </button>
-        <a
-          href="https://www.netlify.com"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="hidden shrink-0 items-center gap-1.5 rounded-full bg-neutral-950 px-3 py-2 text-[11px] font-semibold text-white transition-colors hover:bg-neutral-800 sm:inline-flex"
-        >
-          Powered by Netlify
-        </a>
       </div>
-    </div>
+      <a
+        href="https://www.netlify.com"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="fixed bottom-0 right-0 z-[60] mr-3 mb-3 inline-flex shrink-0 items-center gap-1 rounded-full bg-neutral-950 px-2.5 py-2 text-[10px] font-semibold text-white shadow-lg transition-colors hover:bg-neutral-800 sm:mr-4 sm:mb-4 sm:gap-1.5 sm:px-3 sm:text-[11px]"
+      >
+        Powered by Netlify
+      </a>
+    </>
   );
 }

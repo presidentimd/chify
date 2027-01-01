@@ -21,7 +21,10 @@
 - Footer: dark bg, white logo variant
 - Product cards: white, rounded; #6C2BD9 price and Add to Cart button with white text
 - Mobile-first single-page section layout; no stock photos — gradients, patterns, Lucide icons, illustrated cards
-- Floating WhatsApp button on all screens; smooth animations, hover micro-interactions; animated order-status card as hero centerpiece
+- Floating controls layout: WhatsApp + "Send Your List" grouped bottom-LEFT; single existing "Powered by Netlify" badge bottom-RIGHT; same horizontal line, small gap, no overlap on mobile or desktop — never duplicate the badge
+- Homepage greeting card at top: rounded card, left icon box, big dynamic greeting ("Good Morning/Afternoon/Evening, Welcome to ChiFy!" by Africa/Lagos time), date below in smaller grey text plus today's Asaba weather ("☀️ 32°C Sunny in Asaba")
+- Greeting card icon varies by condition/time: ☀️ morning/sunny, 🌤️ afternoon, 🌙 evening, 🌧️ if raining
+- Smooth animations, hover micro-interactions; animated order-status card as hero centerpiece
 - Rebrand handled via shared theme/header/footer only, no page rebuilds
 
 ## Decisions, constraints & rationale
@@ -32,8 +35,9 @@
 - Shopper form flow: silent email attempt (failures hidden) → always open prefilled `wa.me` → always success message; saved to localStorage + Supabase (`wa.me` allowed there per explicit user request)
 - WhatsApp number finalized: `wa.me/2348025029327`; never `api.whatsapp.com`, no extra query params
 - Outgoing messages use "NGN" not `₦` (audited clean); "Copy My List" button uses iPhone-compatible clipboard fallback
-- Recent maintenance: fixed build break from pricing page referencing removed legacy price constants — now shows current fee structure; fixed both forms calling `.catch` on a Supabase insert type that doesn't expose it (save still silent, never blocks success screen)
-- Constraint: keep design and last working version; no rewrites when fixing build errors
+- Weather: live Open-Meteo API (free, no key) at Asaba coords 6.20, 6.73; emoji weather display, not icon library
+- Recent maintenance: fixed build break from pricing page referencing removed legacy price constants; fixed both forms calling `.catch` on a Supabase insert type that doesn't expose it (save silent, never blocks success screen)
+- Constraint: keep design and last working version; no rewrites when fixing build errors; change only what a task asks
 - Test cases: shopper form John / 07031009172 / Asaba / Car; errand "Holland example" on iPhone Safari
 - Build, typecheck, lint pass clean
 
@@ -43,3 +47,4 @@
 - Location inconsistency: forms reference Asaba, contact says Lagos — clarify served city/areas
 - Verify Supabase tables/env match submissions schema
 - User must retest "Holland example" on iPhone Safari after Bolt Publish → Update
+- Verify floating-button row alignment holds on narrow mobile screens (three items + badge)
