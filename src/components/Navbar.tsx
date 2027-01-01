@@ -62,17 +62,16 @@ export function Navbar() {
           </div>
         </div>
 
-        <a href="#top" className="relative flex min-w-0 flex-1 items-center justify-center gap-1.5 leading-none lg:absolute lg:left-1/2 lg:top-1/2 lg:-translate-x-1/2 lg:-translate-y-1/2">
-          <span className="shrink-0 rounded-[1rem] border border-white/75 bg-white/90 px-1.5 py-1 shadow-xl shadow-primary-950/25 backdrop-blur sm:rounded-[1.1rem] sm:px-2 sm:py-1.5">
-            <Logo className="h-8 w-20 object-contain sm:h-10 sm:w-32" />
+        <a href="#top" className="absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center leading-none">
+          <span className="rounded-[1.25rem] border border-white/75 bg-white/90 px-2.5 py-1.5 shadow-xl shadow-primary-950/25 backdrop-blur sm:px-3 sm:py-2">
+            <Logo className="h-10 w-36 object-contain sm:h-12 sm:w-44" />
           </span>
-          <span className="max-w-[112px] rounded-xl border border-white/60 bg-white/85 px-2 py-1 text-center text-[8px] font-extrabold leading-[1.1] tracking-tight text-primary-950 shadow-lg shadow-primary-950/15 backdrop-blur sm:max-w-[158px] sm:rounded-full sm:px-3 sm:py-1.5 sm:text-[10px]">
+          <span className="mt-1.5 whitespace-nowrap rounded-full border border-white/60 bg-white/85 px-3 py-1 text-[9px] font-extrabold tracking-tight text-primary-950 shadow-lg shadow-primary-950/15 backdrop-blur sm:text-[10px]">
             Welcome Home! Relax, ChiFy Has Got You.
           </span>
         </a>
 
-        <div className="flex w-11 shrink-0 items-center justify-end gap-2 lg:w-1/3">
-          <div className="hidden items-center justify-end gap-2 lg:flex">
+        <div className="hidden items-center justify-end gap-2 lg:flex lg:w-1/3">
           <a
             href="#shopper"
             className="rounded-full border border-white/20 px-4 py-2 text-sm font-semibold text-white/85 transition-colors hover:bg-white/10 hover:text-white"
@@ -85,7 +84,6 @@ export function Navbar() {
           >
             Send Shopping List
           </a>
-          </div>
         </div>
       </nav>
 
