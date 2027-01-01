@@ -18,9 +18,11 @@
 
 - Brand color ChiFy Purple #6C2BD9 (buttons, prices, icons, links); hero bg #F4EFFF; body text #1A1A1A
 - Typography: Poppins everywhere
-- Header (redesigned, premium style): rich purple gradient bg (not flat) with soft glowing waves + small sparkles, subtle floating animation on waves/sparkles only; rounded bottom corners; slimmer height with clean spacing
-  - Logo (unchanged asset) sits in a white/glass rounded pill with soft shadow; welcome text "Welcome Home! Relax, ChiFy Has Got You." in a small white glass pill below logo, dark purple text
-  - Hamburger menu in white glass circle button on the left; desktop nav has stronger contrast against purple bg
+- Header (premium style, fixed height — never increase height): purple gradient bg with soft glowing waves + sparkles, subtle floating animation on decoration only; rounded bottom corners
+  - Center lockup: logo pill (unchanged asset, white/glass rounded, soft shadow) and "Welcome Home! Relax, ChiFy Has Got You." glass pill side by side in ONE horizontal centered line, logo pill first, small gap; pills/logo/text sized compact so nothing is cut off or wraps to another line on mobile or desktop; welcome text may wrap into 2 small lines inside its own pill
+  - Mobile spacer balances layout so hamburger stays far left while brand remains centered
+  - Hamburger in white glass circle button at far left; desktop nav stronger contrast against purple bg
+  - "ChiFy" rendered as bold gradient purple text, bigger and centered
 - Footer: dark bg, white logo variant
 - Product cards: white, rounded; #6C2BD9 price and Add to Cart button with white text
 - Mobile-first single-page section layout; no stock photos — gradients, patterns, Lucide icons, illustrated cards
@@ -40,7 +42,7 @@
 - WhatsApp number finalized: `wa.me/2348025029327`; never `api.whatsapp.com`, no extra query params
 - Outgoing messages use "NGN" not `₦`; "Copy My List" button uses iPhone-compatible clipboard fallback
 - Weather: live Open-Meteo API (free, no key) at Asaba coords 6.20, 6.73; emoji weather display
-- Header redesign (per user request): header-only change, logo asset and welcome wording preserved, nothing below the header modified; "ChiFy" rendered as bold gradient purple text, bigger and centered — verify visual after publish
+- Header layout update (latest): center lockup switched from stacked pills to a single horizontal side-by-side line; height unchanged; greeting card and content below header untouched — verify fit on narrow mobile after publish
 - Maintenance history: fixed build break from pricing page referencing removed legacy price constants; fixed Supabase insert `.catch` type issue in both forms (save silent, never blocks success screen); removed duplicate Netlify badge; slimmed greeting card; fixed double top-padding gap before hero
 - Constraint: keep design and last working version; no rewrites when fixing build errors; change only what a task asks
 - Test cases: shopper form John / 07031009172 / Asaba / Car; errand "Holland example" on iPhone Safari
@@ -53,4 +55,4 @@
 - Verify Supabase tables/env match submissions schema
 - User must retest "Holland example" on iPhone Safari after Bolt Publish → Update
 - Verify floating-button row alignment holds on narrow mobile screens after badge dedupe
-- Confirm new premium header (gradient, glass pills, sparkles) looks right on narrow mobile and doesn't clash with greeting-card/hero spacing
+- Verify new single-line header lockup fits fully on narrow mobile (no cut-off/wrap) and doesn't clash with greeting-card/hero spacing
