@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Menu, X } from 'lucide-react';
+import { Menu, Sparkles, X } from 'lucide-react';
 import { Logo } from './Logo';
 
 const links = [
@@ -23,36 +23,38 @@ export function Navbar() {
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 overflow-hidden bg-[radial-gradient(circle_at_50%_0%,#fbf7ff_0%,#efe1ff_48%,#cba7f0_100%)] transition-all duration-300 ${
-        scrolled ? 'shadow-lg shadow-primary-900/20' : 'shadow-md shadow-primary-900/10'
+      className={`fixed inset-x-0 top-0 z-50 overflow-hidden rounded-b-[2rem] border-b border-white/20 bg-[radial-gradient(circle_at_18%_0%,rgba(190,128,255,0.95),transparent_34%),radial-gradient(circle_at_84%_18%,rgba(104,43,217,0.9),transparent_42%),linear-gradient(135deg,#32106f_0%,#6c2bd9_48%,#351074_100%)] transition-all duration-300 ${
+        scrolled ? 'shadow-2xl shadow-primary-950/35' : 'shadow-xl shadow-primary-950/25'
       }`}
     >
       <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-        <div className="absolute -bottom-20 -left-24 h-48 w-96 rotate-6 rounded-[50%] bg-primary-700/25 blur-xl" />
-        <div className="absolute -bottom-24 -right-24 h-52 w-96 -rotate-6 rounded-[50%] bg-primary-800/25 blur-xl" />
-        <svg className="absolute bottom-0 left-0 h-20 w-full" viewBox="0 0 1024 80" preserveAspectRatio="none">
-          <path d="M0 52C150 92 268 7 438 42S750 86 1024 24V80H0Z" fill="#6c2bd9" fillOpacity=".18" />
-          <path d="M0 66C175 100 292 30 452 55S770 96 1024 40V80H0Z" fill="#6c2bd9" fillOpacity=".22" />
+        <div className="absolute -left-16 top-2 h-20 w-48 rounded-full bg-white/15 blur-2xl animate-[pulse_7s_ease-in-out_infinite]" />
+        <div className="absolute -right-20 bottom-0 h-24 w-64 rounded-full bg-accent-300/20 blur-2xl animate-[pulse_9s_ease-in-out_infinite]" />
+        <svg className="absolute bottom-0 left-0 h-14 w-full opacity-50" viewBox="0 0 1024 80" preserveAspectRatio="none">
+          <path d="M0 48C150 84 276 14 438 42S760 86 1024 20V80H0Z" fill="#a96df2" fillOpacity=".38" />
+          <path d="M0 66C170 98 300 32 454 56S778 94 1024 38V80H0Z" fill="#260750" fillOpacity=".32" />
         </svg>
-        <div className="absolute inset-x-0 bottom-0 h-1 bg-primary-800/80" />
+        <Sparkles className="absolute left-[22%] top-4 h-3.5 w-3.5 text-white/75 animate-[pulse_4s_ease-in-out_infinite]" />
+        <Sparkles className="absolute right-[24%] top-8 h-3 w-3 text-accent-200/80 animate-[pulse_5s_ease-in-out_infinite]" />
+        <span className="absolute bottom-8 left-[9%] h-1.5 w-1.5 rounded-full bg-white/70 animate-[pulse_6s_ease-in-out_infinite]" />
       </div>
 
-      <nav className="relative z-10 mx-auto flex max-w-7xl items-center justify-between px-4 py-5 sm:px-6 sm:py-6 lg:px-8">
-        <div className="flex items-center gap-8 lg:w-1/3">
+      <nav className="relative z-10 mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 sm:py-3.5 lg:px-8">
+        <div className="flex items-center gap-5 lg:w-1/3">
           <button
             onClick={() => setOpen((value) => !value)}
-            className="flex h-14 w-14 items-center justify-center rounded-2xl text-primary-900 transition-colors hover:bg-white/50 lg:hidden"
+            className="flex h-11 w-11 items-center justify-center rounded-full border border-white/60 bg-white/85 text-primary-900 shadow-lg shadow-primary-950/20 backdrop-blur transition-transform hover:scale-105 lg:hidden"
             aria-label="Toggle menu"
             aria-expanded={open}
           >
-            {open ? <X className="h-8 w-8 stroke-[3]" /> : <Menu className="h-8 w-8 stroke-[3]" />}
+            {open ? <X className="h-5 w-5 stroke-[2.5]" /> : <Menu className="h-5 w-5 stroke-[2.5]" />}
           </button>
-          <div className="hidden items-center gap-6 lg:flex">
+          <div className="hidden items-center gap-5 lg:flex">
             {links.map((link) => (
               <a
                 key={link.href}
                 href={link.href}
-                className="text-sm font-semibold text-primary-950/75 transition-colors hover:text-primary-800"
+                className="text-sm font-semibold text-white/85 transition-colors hover:text-white"
               >
                 {link.label}
               </a>
@@ -61,22 +63,24 @@ export function Navbar() {
         </div>
 
         <a href="#top" className="absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center leading-none">
-          <Logo className="h-[68px] w-[218px] sm:h-20 sm:w-72" />
-          <span className="mt-2 whitespace-nowrap text-[10px] font-extrabold tracking-tight text-primary-950 sm:text-xs">
+          <span className="rounded-[1.25rem] border border-white/75 bg-white/90 px-2.5 py-1.5 shadow-xl shadow-primary-950/25 backdrop-blur sm:px-3 sm:py-2">
+            <Logo className="h-10 w-36 object-contain sm:h-12 sm:w-44" />
+          </span>
+          <span className="mt-1.5 whitespace-nowrap rounded-full border border-white/60 bg-white/85 px-3 py-1 text-[9px] font-extrabold tracking-tight text-primary-950 shadow-lg shadow-primary-950/15 backdrop-blur sm:text-[10px]">
             Welcome Home! Relax, ChiFy Has Got You.
           </span>
         </a>
 
-        <div className="hidden items-center justify-end gap-3 lg:flex lg:w-1/3">
+        <div className="hidden items-center justify-end gap-2 lg:flex lg:w-1/3">
           <a
             href="#shopper"
-            className="rounded-full px-4 py-2 text-sm font-semibold text-primary-950/80 transition-colors hover:text-primary-800"
+            className="rounded-full border border-white/20 px-4 py-2 text-sm font-semibold text-white/85 transition-colors hover:bg-white/10 hover:text-white"
           >
             Become a Shopper
           </a>
           <a
             href="#shopping-list"
-            className="rounded-full bg-primary-700 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-primary-900/25 transition-all hover:-translate-y-0.5 hover:bg-primary-800"
+            className="rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-primary-800 shadow-lg shadow-primary-950/25 transition-all hover:-translate-y-0.5 hover:bg-primary-50"
           >
             Send Shopping List
           </a>
@@ -84,30 +88,30 @@ export function Navbar() {
       </nav>
 
       {open && (
-        <div className="relative z-10 border-t border-primary-900/10 bg-[#f3e7ff]/95 px-4 pb-6 pt-2 backdrop-blur sm:px-6 lg:hidden">
+        <div className="relative z-10 border-t border-white/15 bg-primary-950/45 px-4 pb-5 pt-2 backdrop-blur-xl sm:px-6 lg:hidden">
           <div className="flex flex-col gap-1">
             {links.map((link) => (
               <a
                 key={link.href}
                 href={link.href}
                 onClick={() => setOpen(false)}
-                className="rounded-lg px-3 py-2.5 text-base font-semibold text-primary-950/80 hover:bg-white/60"
+                className="rounded-lg px-3 py-2.5 text-base font-semibold text-white/90 hover:bg-white/10"
               >
                 {link.label}
               </a>
             ))}
-            <div className="mt-3 flex flex-col gap-2">
+            <div className="mt-2 flex flex-col gap-2">
               <a
                 href="#shopper"
                 onClick={() => setOpen(false)}
-                className="rounded-full border border-primary-900/20 px-5 py-2.5 text-center text-sm font-semibold text-primary-950"
+                className="rounded-full border border-white/35 px-5 py-2.5 text-center text-sm font-semibold text-white"
               >
                 Become a Shopper
               </a>
               <a
                 href="#shopping-list"
                 onClick={() => setOpen(false)}
-                className="rounded-full bg-primary-700 px-5 py-2.5 text-center text-sm font-semibold text-white"
+                className="rounded-full bg-white px-5 py-2.5 text-center text-sm font-semibold text-primary-800"
               >
                 Send Shopping List
               </a>
