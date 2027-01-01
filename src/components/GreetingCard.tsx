@@ -13,9 +13,9 @@ type WeatherResponse = {
 };
 
 function getGreeting(hour: number): string {
-  if (hour < 12) return 'Good Morning, Welcome to ChiFy!';
-  if (hour < 17) return 'Good Afternoon, Welcome to ChiFy!';
-  return 'Good Evening, Welcome to ChiFy!';
+  if (hour < 12) return 'Good Morning, Your Excellency 👑';
+  if (hour < 17) return 'Good Afternoon, Your Excellency 👑';
+  return 'Good Evening, Your Excellency 👑';
 }
 
 function formatDate(date: Date): string {
@@ -90,18 +90,18 @@ export function GreetingCard() {
     : 'Checking weather in Asaba';
 
   return (
-    <section className="bg-[#f4e6ff] px-4 pb-5 pt-32 sm:px-6 sm:pb-7 sm:pt-36 lg:px-8">
-      <div className="mx-auto flex max-w-5xl items-center gap-4 rounded-[1.75rem] border border-primary-900/20 bg-neutral-900 px-5 py-5 shadow-2xl shadow-primary-900/15 sm:gap-6 sm:px-8 sm:py-6">
-        <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-primary-400/20 bg-neutral-800 text-3xl sm:h-20 sm:w-20 sm:text-4xl">
+    <section className="bg-[#f4e6ff] px-4 pb-2 pt-28 sm:px-6 sm:pb-3 sm:pt-32 lg:px-8">
+      <div className="mx-auto flex max-w-5xl items-center gap-3 rounded-2xl border border-primary-200 bg-gradient-to-r from-primary-50 via-white to-accent-50 px-3 py-3 shadow-lg shadow-primary-900/10 sm:gap-4 sm:px-5 sm:py-3.5">
+        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-primary-200 bg-primary-100 text-2xl sm:h-12 sm:w-12 sm:text-3xl">
           {timeIcon(hour, weather?.weatherCode)}
         </div>
         <div className="min-w-0">
-          <h2 className="font-display text-2xl font-semibold leading-tight text-white sm:text-4xl">
+          <h2 className="font-display text-[clamp(1.05rem,4vw,1.75rem)] font-bold leading-tight text-primary-900">
             {getGreeting(hour)}
           </h2>
-          <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-neutral-400 sm:text-base">
+          <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-neutral-500 sm:text-sm">
             <span>{formatDate(now)}</span>
-            <span className="hidden h-1 w-1 rounded-full bg-neutral-600 sm:block" />
+            <span className="hidden h-1 w-1 rounded-full bg-neutral-300 sm:block" />
             <span>{weatherText}</span>
           </div>
         </div>
